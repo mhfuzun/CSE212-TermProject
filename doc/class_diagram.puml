@@ -1,0 +1,406 @@
+@startuml PortakalMini_Class_Diagram
+
+' M. Furkan UZUN
+' 13.05.2026
+
+title Portakal Mini - 2D Java Game Engine Class Diagram v1.2
+
+skinparam classAttributeIconSize 0
+
+' =====================================================
+' Core Engine
+' =====================================================
+
+class PortakalMini {
+    -Scene activeScene
+    -GameLoop gameLoop
+    -AssetManager assetManager
+
+    +start(): void
+    +stop(): void
+    +setScene(scene: Scene): void
+}
+
+class GameLoop {
+    -boolean running
+    -double deltaTime
+
+    +start(): void
+    +stop(): void
+    +update(deltaTime: double): void
+    +render(): void
+}
+
+class Scene {
+    -List<Entity> entities
+    -List<Service> services
+
+    -ComponentArray<SpriteRendererComponent> renderComponents
+    -ComponentArray<ColliderComponent> colliderComponents
+    -ComponentArray<Rigidbody2DComponent> rigidbodyComponents
+    -ComponentArray<ScriptComponent> scriptComponents
+    -ComponentArray<AnimationComponent> animationComponents
+    -ComponentArray<AudioSourceComponent> audioComponents
+
+    +addEntity(entity: Entity): void
+    +removeEntity(entity: Entity): void
+
+    +addComponent(entity: Entity, component: Component): void
+    +removeComponent(entity: Entity, component: Component): void
+
+    +getRenderComponents(): ComponentArray<SpriteRendererComponent>
+    +getColliderComponents(): ComponentArray<ColliderComponent>
+    +getRigidbodyComponents(): ComponentArray<Rigidbody2DComponent>
+    +getScriptComponents(): ComponentArray<ScriptComponent>
+    +getAnimationComponents(): ComponentArray<AnimationComponent>
+
+    +update(deltaTime: double): void
+    +render(): void
+}
+
+class Entity {
+    -int id
+    -String name
+    -boolean active
+    -Transform transform
+    -List<Component> components
+
+    +addComponent(component: Component): void
+    +removeComponent(component: Component): void
+    +getComponent(type: Class<T>): T
+    +hasComponent(type: Class<T>): boolean
+    +delete(): void
+}
+
+abstract class Component {
+    -boolean enabled
+    -Entity owner
+
+    +onAttach(owner: Entity): void
+    +onDetach(): void
+    +isEnabled(): boolean
+    +setEnabled(enabled: boolean): void
+    +getOwner(): Entity
+}
+
+class "ComponentArray<T extends Component>" as ComponentArray {
+    -List<T> components
+
+    +add(component: T): void
+    +remove(component: T): void
+    +getAll(): List<T>
+    +clear(): void
+}
+
+abstract class Service {
+    -boolean enabled
+
+    +start(scene: Scene): void
+    +update(scene: Scene, deltaTime: double): void
+    +render(scene: Scene): void
+    +isEnabled(): boolean
+}
+
+' =====================================================
+' Math / Transform
+' =====================================================
+
+class Transform {
+    -Vector2 position
+    -double rotation
+    -Vector2 scale
+
+    +translate(delta: Vector2): void
+    +rotate(delta: double): void
+    +scaleBy(factor: Vector2): void
+    +getPosition(): Vector2
+    +getRotation(): double
+    +getScale(): Vector2
+}
+
+class Vector2 {
+    +double x
+    +double y
+
+    +add(other: Vector2): Vector2
+    +sub(other: Vector2): Vector2
+    +mul(value: double): Vector2
+}
+
+' =====================================================
+' Components
+' =====================================================
+
+class SpriteRendererComponent {
+    -Image2D currentSprite
+    -int layer
+    -boolean visible
+
+    +setSprite(sprite: Image2D): void
+    +getSprite(): Image2D
+    +setVisible(visible: boolean): void
+    +render(graphics: Graphics2D): void
+}
+
+class ColliderComponent {
+    -List<ColliderBox> boxes
+    -boolean trigger
+
+    +getBounds(): ColliderBox
+    +onCollision(other: ColliderComponent): void
+}
+
+class Rigidbody2DComponent {
+    -Vector2 velocity
+    -Vector2 acceleration
+    -double mass
+    -boolean useGravity
+
+    +addForce(force: Vector2): void
+    +setVelocity(velocity: Vector2): void
+    +getVelocity(): Vector2
+}
+
+class ScriptComponent {
+    -PortakalScript script
+
+    +start(): void
+    +update(deltaTime: double): void
+    +onCollision(other: Entity): void
+}
+
+class AnimationComponent {
+    -Map<String, AnimationClip> clips
+    -AnimationClip currentClip
+    -String currentClipName
+    -int currentFrameIndex
+    -double frameTimer
+    -double speed
+    -boolean playing
+    -boolean paused
+    -SpriteRendererComponent spriteRenderer
+
+    +onAttach(owner: Entity): void
+
+    +addClip(name: String, clip: AnimationClip): void
+    +play(name: String): void
+    +play(name: String, restart: boolean): void
+    +stop(): void
+    +pause(): void
+    +resume(): void
+
+    +update(deltaTime: double): void
+    -advanceFrame(): void
+    -applyCurrentFrame(): void
+
+    +isPlaying(): boolean
+    +setSpeed(speed: double): void
+}
+
+class AudioSourceComponent {
+    -SoundClip clip
+    -boolean loop
+    -double volume
+
+    +play(): void
+    +stop(): void
+}
+
+' =====================================================
+' Animation Data
+' =====================================================
+
+class AnimationClip {
+    -List<AnimationFrame> frames
+    -boolean loop
+    -String name
+
+    +getFrame(index: int): AnimationFrame
+    +getFrameCount(): int
+    +isLoop(): boolean
+    +getName(): String
+}
+
+class AnimationFrame {
+    -Image2D sprite
+    -double duration
+
+    +getSprite(): Image2D
+    +getDuration(): double
+}
+
+' =====================================================
+' Script API
+' =====================================================
+
+abstract class PortakalScript {
+    -Entity entity
+
+    +start(): void
+    +update(deltaTime: double): void
+    +onCollision(other: Entity): void
+    +getEntity(): Entity
+}
+
+class ExampleUserScript {
+    +start(): void
+    +update(deltaTime: double): void
+    +onCollision(other: Entity): void
+}
+
+' =====================================================
+' Services / Systems
+' =====================================================
+
+class InputService {
+    -InputState inputState
+
+    +update(scene: Scene, deltaTime: double): void
+    +isKeyDown(keyCode: int): boolean
+    +isKeyPressed(keyCode: int): boolean
+    +isKeyReleased(keyCode: int): boolean
+}
+
+class ScriptService {
+    +start(scene: Scene): void
+    +update(scene: Scene, deltaTime: double): void
+}
+
+class PhysicsService {
+    -Vector2 gravity
+
+    +update(scene: Scene, deltaTime: double): void
+}
+
+class CollisionService {
+    +update(scene: Scene, deltaTime: double): void
+    -checkCollision(a: ColliderComponent, b: ColliderComponent): boolean
+}
+
+class AnimationService {
+    +update(scene: Scene, deltaTime: double): void
+}
+
+class RenderService {
+    +render(scene: Scene): void
+}
+
+class SoundService {
+    +update(scene: Scene, deltaTime: double): void
+    +play(clip: SoundClip): void
+}
+
+' =====================================================
+' Resources / Utility
+' =====================================================
+
+class AssetManager {
+    -Map<String, Image2D> images
+    -Map<String, SoundClip> sounds
+    -Map<String, AnimationClip> animations
+
+    +loadImage(id: String, path: String): Image2D
+    +loadSound(id: String, path: String): SoundClip
+    +loadAnimation(id: String, clip: AnimationClip): void
+
+    +getImage(id: String): Image2D
+    +getSound(id: String): SoundClip
+    +getAnimation(id: String): AnimationClip
+}
+
+class ColliderBox {
+    -Vector2 offset
+    -double width
+    -double height
+
+    +intersects(other: ColliderBox): boolean
+}
+
+class Image2D {
+    -String path
+    -int width
+    -int height
+}
+
+class SoundClip {
+    -String path
+}
+
+class InputState {
+    -Set<Integer> downKeys
+    -Set<Integer> pressedKeys
+    -Set<Integer> releasedKeys
+
+    +isDown(keyCode: int): boolean
+    +isPressed(keyCode: int): boolean
+    +isReleased(keyCode: int): boolean
+    +clearFrameState(): void
+}
+
+' =====================================================
+' Relationships
+' =====================================================
+
+PortakalMini *-- GameLoop
+PortakalMini *-- Scene
+PortakalMini *-- AssetManager
+
+GameLoop --> Scene : update / render
+
+Scene *-- Entity
+Scene *-- Service
+Scene *-- ComponentArray
+
+Entity *-- Transform
+Entity *-- Component
+
+Component --> Entity : owner
+ComponentArray o-- Component
+
+Component <|-- SpriteRendererComponent
+Component <|-- ColliderComponent
+Component <|-- Rigidbody2DComponent
+Component <|-- ScriptComponent
+Component <|-- AnimationComponent
+Component <|-- AudioSourceComponent
+
+Transform *-- Vector2
+Rigidbody2DComponent *-- Vector2
+ColliderComponent *-- ColliderBox
+ColliderBox *-- Vector2
+
+SpriteRendererComponent --> Image2D : draws current sprite
+
+AnimationComponent *-- AnimationClip
+AnimationComponent --> SpriteRendererComponent : writes current frame sprite
+AnimationClip *-- AnimationFrame
+AnimationFrame --> Image2D : sprite
+
+ScriptComponent *-- PortakalScript
+PortakalScript <|-- ExampleUserScript
+PortakalScript --> Entity : controls
+
+AudioSourceComponent --> SoundClip
+
+AssetManager o-- Image2D
+AssetManager o-- SoundClip
+AssetManager o-- AnimationClip
+
+Service <|-- InputService
+Service <|-- ScriptService
+Service <|-- PhysicsService
+Service <|-- CollisionService
+Service <|-- AnimationService
+Service <|-- RenderService
+Service <|-- SoundService
+
+InputService *-- InputState
+
+ScriptService --> ComponentArray : uses ScriptComponent
+PhysicsService --> ComponentArray : uses Rigidbody2DComponent
+CollisionService --> ComponentArray : uses ColliderComponent
+AnimationService --> ComponentArray : uses AnimationComponent
+RenderService --> ComponentArray : uses SpriteRendererComponent
+SoundService --> ComponentArray : uses AudioSourceComponent
+
+@enduml
