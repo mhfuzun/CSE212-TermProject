@@ -1,11 +1,11 @@
 @startuml PortakalMini_Class_Diagram
-
 ' M. Furkan UZUN
 ' 13.05.2026
 
-title Portakal Mini - 2D Java Game Engine Class Diagram v1.2
+title Portakal Mini - 2D Java Game Engine Class Diagram v1.3
 
 skinparam classAttributeIconSize 0
+skinparam backgroundColor #FFFFFF
 
 ' =====================================================
 ' Core Engine
@@ -53,13 +53,14 @@ class Scene {
     +getRigidbodyComponents(): ComponentArray<Rigidbody2DComponent>
     +getScriptComponents(): ComponentArray<ScriptComponent>
     +getAnimationComponents(): ComponentArray<AnimationComponent>
+    +getAudioComponents(): ComponentArray<AudioSourceComponent>
 
     +update(deltaTime: double): void
     +render(): void
 }
 
 class Entity {
-    -int id
+    -int ID
     -String name
     -boolean active
     -Transform transform
@@ -132,14 +133,16 @@ class Vector2 {
 ' =====================================================
 
 class SpriteRendererComponent {
-    -Image2D currentSprite
+    -Sprite currentSprite
     -int layer
     -boolean visible
 
-    +setSprite(sprite: Image2D): void
-    +getSprite(): Image2D
+    +setSprite(sprite: Sprite): void
+    +getSprite(): Sprite
+    +setLayer(layer: int): void
+    +getLayer(): int
     +setVisible(visible: boolean): void
-    +render(graphics: Graphics2D): void
+    +isVisible(): boolean
 }
 
 class ColliderComponent {
@@ -222,10 +225,10 @@ class AnimationClip {
 }
 
 class AnimationFrame {
-    -Image2D sprite
+    -Sprite sprite
     -double duration
 
-    +getSprite(): Image2D
+    +getSprite(): Sprite
     +getDuration(): double
 }
 
@@ -282,7 +285,11 @@ class AnimationService {
 }
 
 class RenderService {
+    -AssetManager assetManager
+    -Graphics2D graphics
+
     +render(scene: Scene): void
+    -drawRenderer(renderer: SpriteRendererComponent): void
 }
 
 class SoundService {
@@ -294,19 +301,55 @@ class SoundService {
 ' Resources / Utility
 ' =====================================================
 
+class Sprite {
+    -String atlasID
+    -String spriteID
+
+    +Sprite(atlasID: String, spriteID: String)
+    +fromImage(imageID: String): Sprite
+    +getAtlasID(): String
+    +getSpriteID(): String
+}
+
 class AssetManager {
-    -Map<String, Image2D> images
+    -Map<String, SpriteAtlas> atlases
     -Map<String, SoundClip> sounds
     -Map<String, AnimationClip> animations
 
-    +loadImage(id: String, path: String): Image2D
+    +loadImage(id: String, path: String): void
+    +loadAtlas(id: String, imagePath: String, jsonPath: String): void
     +loadSound(id: String, path: String): SoundClip
     +loadAnimation(id: String, clip: AnimationClip): void
 
-    +getImage(id: String): Image2D
+    +getAtlas(id: String): SpriteAtlas
     +getSound(id: String): SoundClip
     +getAnimation(id: String): AnimationClip
+
+    +drawSprite(graphics: Graphics2D, sprite: Sprite, x: int, y: int, scale: int): void
 }
+
+class SpriteAtlas {
+    -String id
+    -BufferedImage image
+    -Map<String, Rectangle> sprites
+
+    +SpriteAtlas(id: String, image: BufferedImage)
+    +addSprite(spriteID: String, region: Rectangle): void
+    +getRegion(spriteID: String): Rectangle
+    +getImage(): BufferedImage
+}
+
+note right of AssetManager
+loadImage(id, path):
+  Creates a SpriteAtlas with one region:
+  sprites["default"] = full image.
+
+So a normal image can be used as:
+  Sprite.fromImage("player")
+
+Spritesheet usage:
+  new Sprite("battle_city", "tank_up_0")
+end note
 
 class ColliderBox {
     -Vector2 offset
@@ -314,12 +357,6 @@ class ColliderBox {
     -double height
 
     +intersects(other: ColliderBox): boolean
-}
-
-class Image2D {
-    -String path
-    -int width
-    -int height
 }
 
 class SoundClip {
@@ -369,12 +406,12 @@ Rigidbody2DComponent *-- Vector2
 ColliderComponent *-- ColliderBox
 ColliderBox *-- Vector2
 
-SpriteRendererComponent --> Image2D : draws current sprite
+SpriteRendererComponent --> Sprite : current sprite
 
 AnimationComponent *-- AnimationClip
 AnimationComponent --> SpriteRendererComponent : writes current frame sprite
 AnimationClip *-- AnimationFrame
-AnimationFrame --> Image2D : sprite
+AnimationFrame --> Sprite : frame sprite
 
 ScriptComponent *-- PortakalScript
 PortakalScript <|-- ExampleUserScript
@@ -382,9 +419,10 @@ PortakalScript --> Entity : controls
 
 AudioSourceComponent --> SoundClip
 
-AssetManager o-- Image2D
+AssetManager o-- SpriteAtlas
 AssetManager o-- SoundClip
 AssetManager o-- AnimationClip
+SpriteAtlas *-- Rectangle
 
 Service <|-- InputService
 Service <|-- ScriptService
@@ -401,6 +439,7 @@ PhysicsService --> ComponentArray : uses Rigidbody2DComponent
 CollisionService --> ComponentArray : uses ColliderComponent
 AnimationService --> ComponentArray : uses AnimationComponent
 RenderService --> ComponentArray : uses SpriteRendererComponent
+RenderService --> AssetManager : draws Sprite
 SoundService --> ComponentArray : uses AudioSourceComponent
 
 @enduml
