@@ -15,6 +15,7 @@ class PortakalMini {
     -Scene activeScene
     -GameLoop gameLoop
     -AssetManager assetManager
+    -WindowController windowController
 
     +start(): void
     +stop(): void
@@ -34,6 +35,7 @@ class GameLoop {
 class Scene {
     -List<Entity> entities
     -List<Service> services
+    -SceneBackground background
 
     -ComponentArray<SpriteRendererComponent> renderComponents
     -ComponentArray<ColliderComponent> colliderComponents
@@ -44,6 +46,9 @@ class Scene {
 
     +addEntity(entity: Entity): void
     +removeEntity(entity: Entity): void
+
+    +setBackground(background: SceneBackground): void
+    +getBackground(): SceneBackground
 
     +addComponent(entity: Entity, component: Component): void
     +removeComponent(entity: Entity, component: Component): void
@@ -57,6 +62,72 @@ class Scene {
 
     +update(deltaTime: double): void
     +render(): void
+}
+
+' =====================================================
+' Scene Background
+' =====================================================
+
+package Background {
+
+    interface SceneBackground {
+        +render(graphics: GraphicsController, camera: CameraComponent): void
+        +setVisible(visible: boolean): void
+        +isVisible(): boolean
+    }
+
+    class SolidColorBackground {
+        -int r
+        -int g
+        -int b
+        -boolean visible
+
+        +SolidColorBackground(r: int, g: int, b: int)
+        +setColor(r: int, g: int, b: int): void
+        +render(graphics: GraphicsController, camera: CameraComponent): void
+        +setVisible(visible: boolean): void
+        +isVisible(): boolean
+    }
+
+    class SpriteBackground {
+        -Sprite sprite
+        -BackgroundDrawMode drawMode
+        -Vector2 offset
+        -Vector2 parallax
+        -int scale
+        -boolean visible
+
+        +SpriteBackground(sprite: Sprite)
+        +setSprite(sprite: Sprite): void
+        +getSprite(): Sprite
+        +setDrawMode(drawMode: BackgroundDrawMode): void
+        +getDrawMode(): BackgroundDrawMode
+        +setOffset(offset: Vector2): void
+        +getOffset(): Vector2
+        +setParallax(parallax: Vector2): void
+        +getParallax(): Vector2
+        +setScale(scale: int): void
+        +getScale(): int
+        +setVisible(visible: boolean): void
+        +isVisible(): boolean
+        +render(graphics: GraphicsController, camera: CameraComponent): void
+    }
+
+    enum BackgroundDrawMode {
+        STRETCH
+        CENTER
+        TILE
+        COVER
+    }
+
+    SceneBackground <|.. SolidColorBackground
+    SceneBackground <|.. SpriteBackground
+
+    SpriteBackground --> Sprite : background image
+    SpriteBackground --> BackgroundDrawMode
+    SpriteBackground *-- Vector2 : offset / parallax
+    SceneBackground --> GraphicsController : draws with
+    SceneBackground --> CameraComponent : camera aware
 }
 
 class Entity {
@@ -93,13 +164,9 @@ class "ComponentArray<T extends Component>" as ComponentArray {
     +clear(): void
 }
 
-abstract class Service {
-    -boolean enabled
-
-    +start(scene: Scene): void
-    +update(scene: Scene, deltaTime: double): void
-    +render(scene: Scene): void
-    +isEnabled(): boolean
+interface Service {
+    +Start(scene: Scene): void
+    +Update(scene: Scene, deltaTime: double): void
 }
 
 ' =====================================================
@@ -209,6 +276,43 @@ class AudioSourceComponent {
     +stop(): void
 }
 
+class CameraComponent {
+    -boolean active
+    -double pixelsPerUnit
+    -double zoom
+    -int virtualWidth
+    -int virtualHeight
+    -int layerMask
+    -int priority
+
+    +isActive(): boolean
+    +getPixelsPerUnit(): double
+    +getZoom(): double
+    +setZoom(zoom: double): void
+    +getVirtualWidth(): int
+    +getVirtualHeight(): int
+    +getLayerMask(): int
+    +getPriority(): int
+}
+
+class CameraService {
+    -Entity activeCameraEntity
+    -CameraComponent activeCamera
+
+    +update(scene: Scene, deltaTime: double): void
+    +getActiveCameraEntity(): Entity
+    +getActiveCamera(): CameraComponent
+    -findActiveCamera(scene: Scene): void
+}
+
+Component <|-- SpriteRendererComponent
+Component <|-- ColliderComponent
+Component <|-- Rigidbody2DComponent
+Component <|-- ScriptComponent
+Component <|-- AnimationComponent
+Component <|-- AudioSourceComponent
+Component <|-- CameraComponent
+
 ' =====================================================
 ' Animation Data
 ' =====================================================
@@ -301,55 +405,65 @@ class SoundService {
 ' Resources / Utility
 ' =====================================================
 
-class Sprite {
-    -String atlasID
-    -String spriteID
-
-    +Sprite(atlasID: String, spriteID: String)
-    +fromImage(imageID: String): Sprite
-    +getAtlasID(): String
-    +getSpriteID(): String
-}
-
 class AssetManager {
-    -Map<String, SpriteAtlas> atlases
-    -Map<String, SoundClip> sounds
-    -Map<String, AnimationClip> animations
+    -List<int, SpriteAtlas> atlases
+    -List<int, SoundClip> sounds
+    -List<int, AnimationClip> animations
 
-    +loadImage(id: String, path: String): void
-    +loadAtlas(id: String, imagePath: String, jsonPath: String): void
-    +loadSound(id: String, path: String): SoundClip
-    +loadAnimation(id: String, clip: AnimationClip): void
+    +loadImage(id: int, path: String): void
+    +loadAtlas(id: int, imagePath: String, jsonPath: String): void
+    +loadSound(id: int, path: String): SoundClip
+    +loadAnimation(id: int, clip: AnimationClip): void
 
-    +getAtlas(id: String): SpriteAtlas
-    +getSound(id: String): SoundClip
-    +getAnimation(id: String): AnimationClip
+    +getSprite(id: int): Sprite
+    +getSound(id: int): SoundClip
+    +getAnimation(id: int): AnimationClip
 
     +drawSprite(graphics: Graphics2D, sprite: Sprite, x: int, y: int, scale: int): void
 }
 
-class SpriteAtlas {
-    -String id
-    -BufferedImage image
-    -Map<String, Rectangle> sprites
+package Image {
 
-    +SpriteAtlas(id: String, image: BufferedImage)
-    +addSprite(spriteID: String, region: Rectangle): void
-    +getRegion(spriteID: String): Rectangle
-    +getImage(): BufferedImage
+    class Sprite {
+        -SpriteAtlas atlas
+        -int spriteID
+
+        +Sprite(atlas: SpriteAtlas, spriteID: int)
+        +getAtlas(): SpriteAtlas
+        +getSpriteID(): int
+        +getRegion(): Rectangle
+    }
+
+    class SpriteAtlas {
+        -int id
+        -BufferedImage image
+        -List<Rectangle> regions
+
+        +SpriteAtlas(id: int, image: BufferedImage)
+        +addSprite(region: Rectangle): int
+        +addSprites(regions: List<Rectangle>): int
+        +getRegion(spriteID: int): Rectangle
+        +getSprite(spriteID: int): Sprite
+        +getImage(): BufferedImage
+        +getId(): int
+    }
+
+    class SpriteLoader {
+        +loadImage(atlasID: int, imagePath: Path): SpriteAtlas
+        +loadAtlas(atlasID: int, imagePath: Path, jsonPath: Path): SpriteAtlas
+    }
+
+    class SpriteRenderer {
+        +draw(g: Graphics2D, sprite: Sprite, x: int, y: int, scale: int): void
+    }
+
+    Sprite --> SpriteAtlas
+    SpriteAtlas *-- Sprite
+    SpriteAtlas o-- Rectangle
+    SpriteLoader --> SpriteAtlas : creates
+    SpriteRenderer --> Sprite : draws
 }
 
-note right of AssetManager
-loadImage(id, path):
-  Creates a SpriteAtlas with one region:
-  sprites["default"] = full image.
-
-So a normal image can be used as:
-  Sprite.fromImage("player")
-
-Spritesheet usage:
-  new Sprite("battle_city", "tank_up_0")
-end note
 
 class ColliderBox {
     -Vector2 offset
@@ -375,6 +489,126 @@ class InputState {
 }
 
 ' =====================================================
+' Window Abstraction Layer
+' =====================================================
+
+package Window {
+
+    abstract class WindowController {
+        -PortakalMini engine
+
+        +setEngine(engine: PortakalMini): void
+
+        +create(title: String, width: int, height: int): void
+        +start(): void
+        +stop(): void
+        +close(): void
+
+        +getGraphicsController(): GraphicsController
+        +getInputController(): InputController
+    }
+
+    abstract class GraphicsController {
+        +clear(): void
+        +drawSprite(sprite: Sprite, x: int, y: int, scale: int): void
+        +drawRect(x: int, y: int, width: int, height: int): void
+        +fillRect(x: int, y: int, width: int, height: int): void
+        +drawText(text: String, x: int, y: int): void
+    }
+
+    abstract class InputController {
+        +update(): void
+        +endFrame(): void
+
+        +isKeyDown(keyCode: int): boolean
+        +isKeyPressed(keyCode: int): boolean
+        +isKeyReleased(keyCode: int): boolean
+
+        +getMouseX(): int
+        +getMouseY(): int
+        +isMouseButtonDown(button: int): boolean
+    }
+}
+
+package SwingBackend {
+
+    class SwingWindowController {
+        -JFrame frame
+        -SwingGamePanel panel
+        -Timer timer
+
+        -SwingGraphicsController graphicsController
+        -SwingInputController inputController
+
+        -long lastTimeNanos
+
+        +create(title: String, width: int, height: int): void
+        +start(): void
+        +stop(): void
+        +close(): void
+
+        +onTimerTick(): void
+        +renderPanel(graphics: Graphics): void
+
+        +getGraphicsController(): GraphicsController
+        +getInputController(): InputController
+    }
+
+    class SwingGamePanel {
+        -SwingWindowController windowController
+
+        +paintComponent(g: Graphics): void
+    }
+
+    class SwingGraphicsController {
+        -Graphics2D graphics
+
+        +setGraphics(graphics: Graphics2D): void
+        +clear(): void
+        +drawSprite(sprite: Sprite, x: int, y: int, scale: int): void
+        +drawRect(x: int, y: int, width: int, height: int): void
+        +fillRect(x: int, y: int, width: int, height: int): void
+        +drawText(text: String, x: int, y: int): void
+    }
+
+    class SwingInputController {
+        -Set<Integer> downKeys
+        -Set<Integer> pressedKeys
+        -Set<Integer> releasedKeys
+
+        -Set<Integer> downMouseButtons
+        -int mouseX
+        -int mouseY
+
+        +update(): void
+        +endFrame(): void
+
+        +isKeyDown(keyCode: int): boolean
+        +isKeyPressed(keyCode: int): boolean
+        +isKeyReleased(keyCode: int): boolean
+
+        +keyPressed(e: KeyEvent): void
+        +keyReleased(e: KeyEvent): void
+        +mousePressed(e: MouseEvent): void
+        +mouseReleased(e: MouseEvent): void
+        +mouseMoved(e: MouseEvent): void
+    }
+
+    SwingWindowController --|> WindowController
+    SwingGraphicsController --|> GraphicsController
+    SwingInputController --|> InputController
+
+    SwingWindowController *-- SwingGamePanel
+    SwingWindowController *-- SwingGraphicsController
+    SwingWindowController *-- SwingInputController
+
+    SwingWindowController *-- JFrame
+    SwingWindowController *-- Timer
+    SwingGamePanel --|> JPanel
+}
+
+
+' =====================================================
 ' Relationships
 ' =====================================================
 
@@ -387,19 +621,13 @@ GameLoop --> Scene : update / render
 Scene *-- Entity
 Scene *-- Service
 Scene *-- ComponentArray
+Scene o-- SceneBackground
 
 Entity *-- Transform
 Entity *-- Component
 
 Component --> Entity : owner
 ComponentArray o-- Component
-
-Component <|-- SpriteRendererComponent
-Component <|-- ColliderComponent
-Component <|-- Rigidbody2DComponent
-Component <|-- ScriptComponent
-Component <|-- AnimationComponent
-Component <|-- AudioSourceComponent
 
 Transform *-- Vector2
 Rigidbody2DComponent *-- Vector2

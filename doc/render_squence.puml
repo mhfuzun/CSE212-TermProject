@@ -1,0 +1,96 @@
+@startuml PortakalMini_User_Facade_Swing_Sequence
+
+title Portakal Mini - User Facade and Swing Backend Runtime Sequence
+
+actor User
+participant "Main" as Main
+participant "PortakalMini" as Engine
+participant "SwingWindowController" as Window
+participant "SwingGamePanel\nJPanel" as Panel
+participant "SwingInputController" as Input
+participant "javax.swing.Timer" as Timer
+participant "Scene" as Scene
+participant "ScriptService" as ScriptService
+participant "PhysicsService" as PhysicsService
+participant "CollisionService" as CollisionService
+participant "AnimationService" as AnimationService
+participant "RenderService" as RenderService
+participant "SwingGraphicsController" as GraphicsController
+participant "Graphics2D" as Graphics2D
+
+== User Setup ==
+
+User -> Main : run main()
+Main -> Window : new SwingWindowController()
+Main -> Engine : new PortakalMini(Window)
+
+Engine -> Window : setEngine(this)
+
+Main -> Engine : createWindow(title, width, height)
+Engine -> Window : create(title, width, height)
+
+Window -> Input : new SwingInputController()
+Window -> GraphicsController : new SwingGraphicsController()
+Window -> Panel : new SwingGamePanel(Window)
+Window -> Panel : addKeyListener(Input)
+Window -> Panel : addMouseListener(Input)
+Window -> Panel : addMouseMotionListener(Input)
+Window -> Timer : new Timer(16ms, onTimerTick)
+
+Main -> Engine : setScene(scene)
+Main -> Engine : start()
+Engine -> Window : start()
+Window -> Timer : start()
+
+note over User,Window
+User gives Swing backend once.
+After this point, user interacts with PortakalMini,
+not directly with SwingWindowController.
+end note
+
+== Input Event ==
+
+User -> Panel : key press / mouse move
+Panel -> Input : keyPressed(e) / mouseMoved(e)
+Input -> Input : update input state
+
+== Frame Tick / Update ==
+
+Timer -> Window : onTimerTick()
+Window -> Window : calculate deltaTime
+Window -> Input : update()
+
+Window -> Engine : update(deltaTime)
+Engine -> Scene : update(deltaTime)
+
+Scene -> ScriptService : update(scene, deltaTime)
+ScriptService -> ScriptService : run PortakalScript.update(deltaTime)
+
+Scene -> PhysicsService : update(scene, deltaTime)
+PhysicsService -> PhysicsService : update Rigidbody2DComponent list
+
+Scene -> CollisionService : update(scene, deltaTime)
+CollisionService -> CollisionService : check ColliderComponent list
+
+Scene -> AnimationService : update(scene, deltaTime)
+AnimationService -> AnimationService : update AnimationComponent list
+AnimationService -> AnimationService : write Sprite to SpriteRendererComponent
+
+Window -> Panel : repaint()
+Window -> Input : endFrame()
+
+== Render Callback ==
+
+Panel -> Window : renderPanel(Graphics g)
+Window -> GraphicsController : setGraphics((Graphics2D) g)
+
+Window -> Engine : render(GraphicsController)
+Engine -> Scene : render(GraphicsController)
+
+Scene -> RenderService : render(scene, GraphicsController)
+RenderService -> RenderService : iterate SpriteRendererComponent list
+
+RenderService -> GraphicsController : drawSprite(sprite, x, y, scale)
+GraphicsController -> Graphics2D : drawImage(...)
+
+@enduml
