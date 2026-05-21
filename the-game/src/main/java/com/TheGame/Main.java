@@ -3,7 +3,6 @@ package com.TheGame;
 import java.io.IOException;
 
 import com.PortakalMini.*;
-import com.PortakalMini.Entity;
 import com.PortakalMini.Asset.AssetManager;
 import com.PortakalMini.Asset.Image.Sprite;
 import com.PortakalMini.Asset.Image.SpriteAtlas;
@@ -13,17 +12,19 @@ import com.PortakalMini.Components.SpriteRendererComponent;
 import com.PortakalMini.Scene.Scene;
 import com.PortakalMini.Types.Transform;
 import com.PortakalMini.Window.SwingBackend.SwingWindowController;
-
-import com.TheGame.MainChar.*;
 import com.TheGame.Map.*;
+import com.TheGame.SoundManager.SoundManager;
+import com.TheGame.Tank.*;
 
 public class Main {
+    public static SoundManager soundManager;
+
     public static void main(String[] args) {
         System.out.println("The Game v0.1");
 
         PortakalMini portakal = new PortakalMini(new SwingWindowController());
 
-        portakal.createWindow("Portakal Mini Demo", 800, 600);
+        portakal.createWindow("Portakal Mini Demo", 1000, 800);
 
         AssetManager assets = portakal.getAssetManager();
 
@@ -43,21 +44,23 @@ public class Main {
             }
         }
 
-        Scene mainScene = new Scene();
-        portakal.addScene(mainScene);
-        portakal.setCurrentScene(mainScene);
+        SoundManager.loadSounds();
 
-        Entity mainCamera = mainScene.newEntity(0, "main_camera");
+        assets.printAllAssets();
+
+        Scene gameScene = new Scene();
+        portakal.addScene(gameScene);
+        portakal.setCurrentScene(gameScene);
+
+        // menuScene, scoreScene
+
+        Entity mapManagerEntity = gameScene.newEntity(2, "map_manager");
+        MapManager mapManager = new MapManager(battleCityAtlas, MapData.STAGE_ONE, 1);
+        mapManagerEntity.addScript(mapManager);
+
+        Entity mainCamera = gameScene.newEntity(0, "main_camera");
         mainCamera.setTransform(new Transform());
         mainCamera.addComponent(new CameraComponent());
-
-        Entity mainCharEntity = mainScene.newEntity(1, "main_char");
-        MainChar mainChar = new MainChar(battleCityAtlas);
-        mainCharEntity.addScript(mainChar);
-
-        Entity mapManagerEntity = mainScene.newEntity(2, "map_manager");
-        MapManager mapManager = new MapManager(battleCityAtlas);
-        mapManagerEntity.addScript(mapManager);
 
         portakal.start();
     }

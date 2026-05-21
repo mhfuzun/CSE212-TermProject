@@ -18,7 +18,6 @@ public class WaterBlock extends Block {
     private AnimationComponent animationComponent;
     private AnimationClip waterAnimationClip;
 
-
     public WaterBlock(List<Sprite> water_sprites, Transform transform) {
         super(BlockType.WATER, water_sprites.get(0), transform);
 

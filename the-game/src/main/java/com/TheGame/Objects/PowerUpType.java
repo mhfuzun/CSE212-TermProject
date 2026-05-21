@@ -42,4 +42,8 @@ public enum PowerUpType {
     public int getDuration() {
         return duration;
     }
+
+    public String getSpriteName() {
+        return "power_ups_" + 0 + "_" + getSpriteID();
+    }
 }

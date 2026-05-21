@@ -1,4 +1,4 @@
-package com.TheGame.Objects;
+package com.TheGame.Map;
 
 import com.PortakalMini.Entity;
 import com.PortakalMini.Types.*;
@@ -6,16 +6,12 @@ import com.PortakalMini.Script.*;
 import com.PortakalMini.Components.*;
 import com.PortakalMini.Asset.Image.*;
 
-public class Bird extends PortakalScript {
-    private Transform transform;
-    
+public class Bird extends Block {
     private Sprite idleSprite;
     private Sprite defeatedSprite;
-    private SpriteRendererComponent spriteRenderer;
 
-    public Bird(Transform transform, Sprite idleSprite, Sprite defeatedSprite) {
-        super();
-        this.transform = transform;
+    public Bird(Sprite idleSprite, Sprite defeatedSprite, Transform transform) {
+        super(BlockType.BIRD, idleSprite, transform);
         this.idleSprite = idleSprite;
         this.defeatedSprite = defeatedSprite;
     }
@@ -27,11 +23,7 @@ public class Bird extends PortakalScript {
     @Override
     public void Start() {
         // Initialization logic for the block
-        setTransform(transform);
-        getTransform().scale(3);
-
-        spriteRenderer = addComponent(new SpriteRendererComponent());
-        spriteRenderer.setSprite(idleSprite);
+        super.Start();
     }
 
     @Override

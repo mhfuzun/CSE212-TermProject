@@ -58,7 +58,10 @@ public class PortakalMini {
     }
 
     public void render(GraphicsController graphics) {
-        if (currentScene == null) graphics.drawText("no scene!", 0, 0);
+        if (currentScene == null) {
+            graphics.drawText("no scene!", 0, 0);
+            return;
+        }
 
         currentScene.render(graphics);
     }

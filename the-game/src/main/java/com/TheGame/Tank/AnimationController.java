@@ -1,4 +1,4 @@
-package com.TheGame.MainChar;
+package com.TheGame.Tank;
 
 import com.PortakalMini.Components.Animation.*;
 import com.PortakalMini.Asset.Image.SpriteAtlas;
@@ -29,7 +29,7 @@ public class AnimationController {
         this(null);
     }
 
-    public void buildClips(SpriteAtlas battleCityAtlas) {
+    public void buildClips(SpriteAtlas battleCityAtlas, TankType type) {
         idleClip = new AnimationClip(
             "idle",
             new ArrayList<AnimationFrame>(List.of(
@@ -39,9 +39,9 @@ public class AnimationController {
         );
         animationComponent.addClip(idleClip);
 
-        String tankColor = "yellow";
-        int tankRow = 1;
-        double moveFrameDuration = 0.1f;
+        String tankColor = type.getSpriteColor();
+        int tankRow = type.getSpriteRow();
+        double moveFrameDuration = 0.06f;
 
         moveForwardClip = new AnimationClip(
             "moveForward",

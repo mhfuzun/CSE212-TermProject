@@ -5,6 +5,7 @@ import com.PortakalMini.Types.*;
 import com.PortakalMini.Script.*;
 import com.PortakalMini.Components.*;
 import com.PortakalMini.Components.Animation.*;
+import com.PortakalMini.Asset.AssetManager;
 import com.PortakalMini.Asset.Image.*;
 
 import java.util.List;
@@ -15,6 +16,7 @@ public class Effect extends PortakalScript {
     private Transform transform;
     
     private Sprite sprite;
+    private EffectType type;
     private SpriteRendererComponent spriteRenderer;
 
     private AnimationComponent animationComponent;
@@ -22,14 +24,19 @@ public class Effect extends PortakalScript {
 
     private double duration;
 
-    public Effect(Transform transform, List<Sprite> sprites, double duration) {
+    public Effect(SpriteAtlas atlas, Transform transform, EffectType type) {
         super();
-        this.sprite = sprites.get(0);
         this.transform = transform;
+
+        List<String> spriteNames = type.getSpriteNames();
+        double duration = type.getDuration();
+
+        double timeElapse = duration / spriteNames.size();
+        List<Sprite> sprites = atlas.getSpritePackageWidthNames(spriteNames);
 
         explosionAnimationClip = new AnimationClip(
             "idle",
-            List2Frames.convert(sprites, 0.1f),
+            List2Frames.convert(sprites, timeElapse),
             true
         );
 
@@ -44,10 +51,14 @@ public class Effect extends PortakalScript {
 
         spriteRenderer = addComponent(new SpriteRendererComponent());
         spriteRenderer.setSprite(sprite);
+        spriteRenderer.setLayer(3);
+        spriteRenderer.setPivot(new Vector2(0.5, 0.5));
 
         animationComponent = addComponent(new AnimationComponent(spriteRenderer));
         animationComponent.addClip(explosionAnimationClip);
         animationComponent.play("idle");
+
+        // play a sound!
     }
 
     @Override

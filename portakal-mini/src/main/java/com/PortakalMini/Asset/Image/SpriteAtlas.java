@@ -75,6 +75,16 @@ public final class SpriteAtlas {
         throw new IllegalArgumentException("Sprite not found: " + name);
     }
 
+    public List<Sprite> getSpritePackageWidthNames(List<String> names) {
+        List<Sprite> sprites = new ArrayList<>();
+
+        for (String name : names) {
+            sprites.add(getSpriteWidthName(name));
+        }
+
+        return sprites;
+    }
+
     public Sprite getSprite(int spriteID) {
         return new Sprite(
             this,
@@ -82,5 +92,11 @@ public final class SpriteAtlas {
             sprites.get(spriteID).r.getWidth(),
             sprites.get(spriteID).r.getHeight()
         );
+    }
+    
+    public void printAllSprites() {
+        for (SpriteRegion region : sprites) {
+            System.out.println("- " + region.getName());
+        }
     }
 }

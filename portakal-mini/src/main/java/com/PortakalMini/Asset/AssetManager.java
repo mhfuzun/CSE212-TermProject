@@ -38,4 +38,14 @@ public class AssetManager {
     public Sprite getSprite(int atlasID, int spriteID) {
         return atlases.get(atlasID).getSprite(spriteID);
     }
+
+    public void printAllAssets() {
+
+        System.out.println("Assets:");
+        System.out.println("Atlas:");
+        for (Map.Entry<Integer, SpriteAtlas> atlas : atlases.entrySet()) {
+            System.out.printf("\tAtlas[%d]\n", atlas.getKey());
+            atlas.getValue().printAllSprites();
+        }
+    }
 }

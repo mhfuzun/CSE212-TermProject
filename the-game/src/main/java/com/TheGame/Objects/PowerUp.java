@@ -12,6 +12,8 @@ import java.util.ArrayList;
 
 // born starts, explosion
 public class PowerUp extends PortakalScript {
+    private final double PIXELS_PER_UNIT = 64.0f;
+
     private Transform transform;
     
     private Sprite sprite;
@@ -20,19 +22,23 @@ public class PowerUp extends PortakalScript {
     private double animationDuration;
     private AnimationComponent animationComponent;
     private AnimationClip explosionAnimationClip;
+    private ColliderComponent colliderComponent;
 
     private PowerUpType type;
     private double duration;
 
-    public PowerUp(Transform transform, List<Sprite> sprites, PowerUpType type) {
+    public PowerUp(Transform transform, SpriteAtlas atlas, PowerUpType type) {
         super();
-        this.sprite = sprites.get(type.getSpriteID());
+        Sprite poweSprite = atlas.getSpriteWidthName(type.getSpriteName());
+        
+        this.sprite = poweSprite;
         this.transform = transform;
 
+        animationDuration = 0.3;
         explosionAnimationClip = new AnimationClip(
             "idle",
             new ArrayList<AnimationFrame>(List.of(
-                new AnimationFrame(sprites.get(type.getSpriteID()), animationDuration),
+                new AnimationFrame(poweSprite, animationDuration),
                 new AnimationFrame(Sprite.empty(), animationDuration)
             )),
             true
@@ -50,10 +56,22 @@ public class PowerUp extends PortakalScript {
 
         spriteRenderer = addComponent(new SpriteRendererComponent());
         spriteRenderer.setSprite(sprite);
+        spriteRenderer.setLayer(3);
 
         animationComponent = addComponent(new AnimationComponent(spriteRenderer));
         animationComponent.addClip(explosionAnimationClip);
         animationComponent.play("idle");
+
+        double colliderWidth = sprite.getWidth() / PIXELS_PER_UNIT;
+        double colliderHeight = sprite.getHeight() / PIXELS_PER_UNIT;
+
+        colliderComponent = addComponent(new ColliderComponent<>(true, true));
+        colliderComponent.addRectangle(
+            -colliderWidth / 2.0,
+            -colliderHeight / 2.0,
+            colliderWidth,
+            colliderHeight
+        );
     }
 
     @Override

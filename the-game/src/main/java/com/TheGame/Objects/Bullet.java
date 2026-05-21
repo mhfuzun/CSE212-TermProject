@@ -33,6 +33,8 @@ public class Bullet extends PortakalScript {
         // Initialization logic for the block
         spriteRenderer = addComponent(new SpriteRendererComponent());
         spriteRenderer.setSprite(sprite);
+        spriteRenderer.setLayer(0);
+        spriteRenderer.setPivot(new Vector2(0.5f, 0.5f));
         setTransform(transform);
         getTransform().scale(3);
         getTransform().setRotation(Math.toDegrees(Math.atan2(-direction.y, direction.x)) + 90);

@@ -4,7 +4,7 @@ import com.PortakalMini.Entity;
 
 public abstract class Component {
     private boolean enable;
-    private Entity entity;
+    private Entity entity; // component owner
 
     public Component() {
         this.entity = null;
