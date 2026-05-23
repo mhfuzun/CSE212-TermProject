@@ -11,10 +11,14 @@ public enum EffectType {
                 "star_0_2", "star_0_3"
     )), null, 1.0f),
 
-    EXPLOSION   (new ArrayList<String>(
+    EXPLOSION_LONG   (new ArrayList<String>(
         List.of("explosion1_0_0", "explosion1_0_1", "explosion1_0_2",
                 "explosion2_0_0", "explosion2_0_1"
-    )), SoundType.DIE, 0.2f),
+    )), SoundType.DIE, 0.05f),
+
+    EXPLOSION_HALF   (new ArrayList<String>(
+        List.of("explosion1_0_0", "explosion1_0_1", "explosion1_0_2"
+    )), SoundType.DIE, 0.05f),
     ;
 
     private final List<String> spriteNames;

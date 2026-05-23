@@ -1,7 +1,9 @@
 package com.TheGame.Objects;
 
-import com.PortakalMini.Entity;
 import com.PortakalMini.Types.*;
+import com.TheGame.GameAssets;
+import com.TheGame.SoundManager.SoundManager;
+import com.TheGame.SoundManager.SoundType;
 import com.PortakalMini.Script.*;
 import com.PortakalMini.Components.*;
 import com.PortakalMini.Components.Animation.*;
@@ -12,8 +14,6 @@ import java.util.ArrayList;
 
 // born starts, explosion
 public class PowerUp extends PortakalScript {
-    private final double PIXELS_PER_UNIT = 64.0f;
-
     private Transform transform;
     
     private Sprite sprite;
@@ -27,9 +27,9 @@ public class PowerUp extends PortakalScript {
     private PowerUpType type;
     private double duration;
 
-    public PowerUp(Transform transform, SpriteAtlas atlas, PowerUpType type) {
+    public PowerUp(PowerUpType type, Transform transform) {
         super();
-        Sprite poweSprite = atlas.getSpriteWidthName(type.getSpriteName());
+        Sprite poweSprite = GameAssets.gameAtlas.getSpriteWidthName(type.getSpriteName());
         
         this.sprite = poweSprite;
         this.transform = transform;
@@ -62,16 +62,15 @@ public class PowerUp extends PortakalScript {
         animationComponent.addClip(explosionAnimationClip);
         animationComponent.play("idle");
 
-        double colliderWidth = sprite.getWidth() / PIXELS_PER_UNIT;
-        double colliderHeight = sprite.getHeight() / PIXELS_PER_UNIT;
-
         colliderComponent = addComponent(new ColliderComponent<>(true, true));
         colliderComponent.addRectangle(
-            -colliderWidth / 2.0,
-            -colliderHeight / 2.0,
-            colliderWidth,
-            colliderHeight
+            0.0f,
+            0.0f,
+            0.23f,
+            0.22f
         );
+
+        SoundManager.playSound(SoundType.POWERUP_CREATED);
     }
 
     @Override
@@ -83,4 +82,7 @@ public class PowerUp extends PortakalScript {
         }
     }
 
+    public PowerUpType getType() {
+        return type;
+    }
 }

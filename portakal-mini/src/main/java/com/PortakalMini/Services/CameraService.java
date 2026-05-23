@@ -1,10 +1,16 @@
 package com.PortakalMini.Services;
 
 import com.PortakalMini.Components.CameraComponent;
+import com.PortakalMini.Scene.Scene;
 
 import java.util.List;
 
 public class CameraService extends Service<CameraComponent> {
+
+    public CameraService(Scene scene) {
+        super(scene);
+    }
+
     public void addCamera(CameraComponent camera) {
         add(camera);
     }

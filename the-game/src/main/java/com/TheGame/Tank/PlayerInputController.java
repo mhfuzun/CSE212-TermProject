@@ -1,15 +1,10 @@
 package com.TheGame.Tank;
 
-import java.awt.event.KeyEvent;
 import com.PortakalMini.Types.*;
 import com.PortakalMini.Script.*;
 import com.PortakalMini.Components.AnimationComponent;
 import com.PortakalMini.Components.AudioSourceComponent;
 import com.PortakalMini.Components.RigidbodyComponent;
-import com.PortakalMini.Asset.Image.*;
-
-import com.TheGame.Objects.*;
-import com.TheGame.SoundManager.*;
 
 public class PlayerInputController extends PortakalScript {
     private PlayerTank tank;
@@ -17,12 +12,15 @@ public class PlayerInputController extends PortakalScript {
     private AnimationComponent animationComponent;
     private AudioSourceComponent audioSourceComponent;
 
+    private double speed;
     private Vector2 direction;
 
     public PlayerInputController(PlayerTank tank, AnimationComponent animationComponent, AudioSourceComponent audioSourceComponent) {
         this.tank = tank;
         this.animationComponent = animationComponent;
         this.audioSourceComponent = audioSourceComponent;
+
+        this.speed = tank.getType().getSpeed();
     }
 
     public void setAnimationComponent(AnimationComponent animationComponent) {
@@ -36,14 +34,16 @@ public class PlayerInputController extends PortakalScript {
     @Override
     public void Start() {
         // Initialization logic for the main character
-        animationComponent.play("idle");
+        // animationComponent.play("idle");
         direction = new Vector2(0, 1);
     }
 
     @Override
     public void Update(double deltaTime) {
         // Movement or input logic for the main character
-        double speed = tank.getType().getSpeed();
+
+        if (!tank.isReadyToPlay()) return;
+        
         Vector2 velocity = new Vector2();
 
         if (isKeyDown(tank.getPlayerType().getMoveRightKey())) {
@@ -74,8 +74,12 @@ public class PlayerInputController extends PortakalScript {
             getTransform().translate(velocity.scale(deltaTime));
         // }
 
-        if (isKeyPressed(KeyEvent.VK_SPACE)) {
-            tank.attack(direction);
+        if (isKeyPressed(tank.getPlayerType().getAttackKey())) {
+            tank.attack(direction, tank.getType().getBulletType());
         }
+    }
+
+    public void setSpeed(double speed) {
+        this.speed = speed;
     }
 }

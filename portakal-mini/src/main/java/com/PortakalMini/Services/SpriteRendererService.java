@@ -2,38 +2,32 @@ package com.PortakalMini.Services;
 
 import java.util.Comparator;
 
-import com.PortakalMini.Asset.Image.Sprite;
-import com.PortakalMini.Components.CameraComponent;
-import com.PortakalMini.Components.SpriteRendererComponent;
+import com.PortakalMini.Components.RendererComponent;
+import com.PortakalMini.Scene.Scene;
 import com.PortakalMini.Types.Transform;
-import com.PortakalMini.Types.Vector2;
-import com.PortakalMini.Window.GraphicsController;
+import com.PortakalMini.Services.Render.RenderExecuter;
 
-public class SpriteRendererService extends Service<SpriteRendererComponent> {
-    private static class SpriteRendererComparator implements Comparator<SpriteRendererComponent> {
+public class SpriteRendererService extends Service<RendererComponent> {
+    private static class SpriteRendererComparator implements Comparator<RendererComponent> {
         @Override
-        public int compare(SpriteRendererComponent o1, SpriteRendererComponent o2) {
+        public int compare(RendererComponent o1, RendererComponent o2) {
             return Integer.compare(o1.getLayer(), o2.getLayer());
         }
     }
 
-    private int viewportWidth;
-    private int viewportHeight;
+    public SpriteRendererService(Scene scene) {
+        super(scene);
+    }
 
     private boolean changesInLayerList = false;
 
-    public void setViewportSize(int width, int height) {
-        this.viewportWidth = width;
-        this.viewportHeight = height;
-    }
-
-    public void addRenderObject(SpriteRendererComponent sprite) {
+    public void addRenderObject(RendererComponent sprite) {
         sprite.setService(this);
         setChangeLayerListAsTrue();
         add(sprite);
     }
 
-    public void removeRenderObject(SpriteRendererComponent spriteRenderer) {
+    public void removeRenderObject(RendererComponent spriteRenderer) {
         remove(spriteRenderer);
     }
 
@@ -45,7 +39,7 @@ public class SpriteRendererService extends Service<SpriteRendererComponent> {
         sortComponents(new SpriteRendererComparator());
     }
 
-    public void render(GraphicsController graphics, CameraComponent camera) {
+    public void getRenderList(RenderExecuter renderExecuter) {
         applyPendingChanges();
         beginIteration();
 
@@ -54,47 +48,29 @@ public class SpriteRendererService extends Service<SpriteRendererComponent> {
             changesInLayerList = false;            
         }
 
-        Camera2D camera2D = camera.getCamera2D();
-
-        for (SpriteRendererComponent spriteRenderer : getComponents()) {
-            if (isPendingRemove(spriteRenderer)) {
+        for (RendererComponent renderer : getComponents()) {
+            if (isPendingRemove(renderer)) {
                 continue;
             }
 
-            if (spriteRenderer.getOwner() == null) {
-                remove(spriteRenderer);
+            if (renderer.getOwner() == null) {
+                remove(renderer);
                 continue;
             }
 
-            Sprite sprite = spriteRenderer.getSprite();
-
-            if (sprite == null || !sprite.isVisible()) {
+            if (!renderer.getOwner().isActive() || !renderer.isEnable() || !renderer.canRender()) {
                 continue;
             }
 
-            if (camera.candUrenderThis(spriteRenderer.layer) && spriteRenderer.isEnable()) {
-                Transform transform = spriteRenderer.getOwner().getTransform();
-                Vector2 screenPos = camera2D.worldToScreen(
-                    transform.getPosition(),
-                    viewportWidth,
-                    viewportHeight
-                );
-                int drawScale = (int) transform.getScale().x;
-                Vector2 pivot = spriteRenderer.getPivot();
-
-                screenPos.x -= sprite.getWidth() * drawScale * pivot.x;
-                screenPos.y -= sprite.getHeight() * drawScale * pivot.y;
-
-                graphics.drawSprite(
-                    sprite,
-                    (int) screenPos.x,
-                    (int) screenPos.y,
-                    drawScale,
-                    transform.getRotation()
-                );
-            }
+            Transform transform = renderer.getOwner().getWorldTransform();
+            renderExecuter.addJob(renderer.getRenderJob(transform));
         }
 
         finishIteration();
+    }
+
+    @Override
+    protected void onComponentRemoved(RendererComponent component) {
+        component.setService(null);
     }
 }

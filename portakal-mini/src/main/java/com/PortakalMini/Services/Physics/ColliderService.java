@@ -3,10 +3,10 @@ package com.PortakalMini.Services.Physics;
 import com.PortakalMini.Components.ColliderComponent;
 import com.PortakalMini.Components.RigidbodyBodyType;
 import com.PortakalMini.Components.RigidbodyComponent;
+import com.PortakalMini.Scene.Scene;
 import com.PortakalMini.Services.Service;
 import com.PortakalMini.Types.Transform;
 
-import java.awt.Rectangle;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -19,12 +19,23 @@ public class ColliderService extends Service<ColliderComponent<?>> {
     private final Set<CollisionPair> activeCollisions;
     private RigidbodyService rigidbodyService;
 
-    public ColliderService() {
-        super();
+    public ColliderService(Scene scene) {
+        super(scene);
         staticColliders = new ArrayList<>();
         dynamicColliders = new ArrayList<>();
         activeCollisions = new HashSet<>();
         rigidbodyService = null;
+    }
+
+    // debug hedefli collider render işi
+    public List<Rectangle2D.Double> getRenderItems() {
+        List<Rectangle2D.Double> rectangles = new ArrayList<>();
+
+        for (ColliderComponent<?> collider : getComponents()) {
+            rectangles.addAll(toWorldRectangles(collider));
+        }
+
+        return rectangles;
     }
 
     public void addCollider(ColliderComponent<?> collider) {
@@ -216,7 +227,7 @@ public class ColliderService extends Service<ColliderComponent<?>> {
             && collider.isEnable()
             && collider.getOwner() != null
             && collider.getOwner().isActive()
-            && collider.getOwner().getTransform() != null
+            && collider.getOwner().getWorldTransform() != null
             && !collider.getPreciseRectangles().isEmpty()
             && !isPendingRemove(collider);
     }
@@ -360,16 +371,16 @@ public class ColliderService extends Service<ColliderComponent<?>> {
     }
 
     private Rectangle2D.Double toWorldRectangle(ColliderComponent<?> collider, Rectangle2D.Double rectangle) {
-        Transform transform = collider.getOwner().getTransform();
+        Transform transform = collider.getOwner().getWorldTransform();
         double scaledX = rectangle.x * transform.getScale().x;
         double scaledY = rectangle.y * transform.getScale().y;
         double scaledWidth = rectangle.width * transform.getScale().x;
         double scaledHeight = rectangle.height * transform.getScale().y;
 
         double minX = transform.getPosition().x + Math.min(scaledX, scaledX + scaledWidth);
-        double minY = transform.getPosition().y + Math.min(scaledY, scaledY + scaledHeight);
+        double minY = transform.getPosition().y + Math.min(scaledY, scaledY - scaledHeight);
         double maxX = transform.getPosition().x + Math.max(scaledX, scaledX + scaledWidth);
-        double maxY = transform.getPosition().y + Math.max(scaledY, scaledY + scaledHeight);
+        double maxY = transform.getPosition().y + Math.max(scaledY, scaledY - scaledHeight);
 
         return new Rectangle2D.Double(minX, minY, maxX - minX, maxY - minY);
     }

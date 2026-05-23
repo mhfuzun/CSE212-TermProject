@@ -1,6 +1,7 @@
 package com.PortakalMini.Services;
 
 import com.PortakalMini.Components.Component;
+import com.PortakalMini.Scene.Scene;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -8,12 +9,15 @@ import java.util.Comparator;
 import java.util.List;
 
 public abstract class Service<T extends Component> {
+    private Scene scene;
     private final List<T> components;
     private final List<T> pendingAdd;
     private final List<T> pendingRemove;
     private boolean iterating;
 
-    public Service() {
+    public Service(Scene scene) {
+        this.scene = scene;
+        
         components = new ArrayList<>();
         pendingAdd = new ArrayList<>();
         pendingRemove = new ArrayList<>();
@@ -150,4 +154,14 @@ public abstract class Service<T extends Component> {
     private boolean contains(T component) {
         return components.contains(component) || pendingAdd.contains(component);
     }
+
+    public Scene getScene() {
+        return scene;
+    }
+
+    public void setScene(Scene scene) {
+        this.scene = scene;
+    }
+
+    
 }

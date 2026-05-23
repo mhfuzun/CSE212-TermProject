@@ -1,16 +1,48 @@
-package com.PortakalMini.Services;
+package com.PortakalMini.Services.Render;
 
+import com.PortakalMini.Types.Transform;
 import com.PortakalMini.Types.Vector2;
 
 public class Camera2D {
     private Vector2 position;
     private double rotation;
     private double pixelsPerUnit;
+    private int viewportWidth;
+    private int viewportHeight;
 
-    public Camera2D(Vector2 position, double rotation, double pixelsPerUnit) {
+    public Camera2D(Transform transform, double pixelsPerUnit) {
+        this(transform.getPosition(), transform.getRotation(), pixelsPerUnit);
+    }
+
+    public Camera2D(
+        Vector2 position, 
+        double rotation, 
+        double pixelsPerUnit
+    ) {
+        this(position, rotation, pixelsPerUnit, 0, 0);
+    }
+
+    public Camera2D(
+        Vector2 position, 
+        double rotation, 
+        double pixelsPerUnit, 
+        int viewportWidth, 
+        int viewportHeight
+    ) {
         this.position = position;
         this.rotation = rotation;
         this.pixelsPerUnit = pixelsPerUnit;
+        this.viewportWidth = viewportWidth;
+        this.viewportHeight = viewportHeight;
+    }
+
+    public void setViewportSize(int viewportWidth, int viewportHeight) {
+        this.viewportHeight = viewportHeight;
+        this.viewportWidth = viewportWidth;
+    }
+
+    public Vector2 worldToScreen(Vector2 world) {
+        return worldToScreen(world, viewportWidth, viewportHeight);
     }
 
     public Vector2 worldToScreen(Vector2 world, int viewportWidth, int viewportHeight) {

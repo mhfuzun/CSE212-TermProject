@@ -5,6 +5,7 @@ import java.util.ArrayList;
 
 import com.PortakalMini.Asset.AssetManager;
 import com.PortakalMini.Scene.Scene;
+import com.PortakalMini.Types.Vector2;
 import com.PortakalMini.Window.GraphicsController;
 import com.PortakalMini.Window.InputController;
 import com.PortakalMini.Window.WindowController;
@@ -82,5 +83,9 @@ public class PortakalMini {
 
     public Scene getCurrentScene() {
         return currentScene;
+    }
+
+    public Vector2 getWindowSize() {
+        return new Vector2(windowController.getWidth(), windowController.getHeight());
     }
 }

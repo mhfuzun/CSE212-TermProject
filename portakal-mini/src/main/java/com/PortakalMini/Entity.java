@@ -73,6 +73,18 @@ public class Entity {
         return Collections.unmodifiableList(components);
     }
 
+    public List<PortakalScript> getScripts() {
+        List<PortakalScript> scripts = new ArrayList<>();
+
+        for (Component component : components) {
+            if (component instanceof ScriptComponent) {
+                scripts.add(((ScriptComponent<?>) component).getScript());
+            }
+        }
+
+        return scripts;
+    }
+
     public void setComponents(List<Component> components) {
         if (components == null) {
             throw new IllegalArgumentException("Components cannot be null");
@@ -270,5 +282,14 @@ public class Entity {
         }
 
         return false;
+    }
+
+    public Transform getWorldTransform() {
+        if (parent == null) {
+            return getTransform();
+        }
+
+        Transform parentWorld = parent.getWorldTransform();
+        return Transform.combine(parentWorld, transform);
     }
 }

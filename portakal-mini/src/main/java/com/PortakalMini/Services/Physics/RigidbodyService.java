@@ -2,6 +2,7 @@ package com.PortakalMini.Services.Physics;
 
 import com.PortakalMini.Components.RigidbodyBodyType;
 import com.PortakalMini.Components.RigidbodyComponent;
+import com.PortakalMini.Scene.Scene;
 import com.PortakalMini.Services.Service;
 import com.PortakalMini.Types.Vector2;
 
@@ -11,7 +12,8 @@ import java.util.Queue;
 public class RigidbodyService extends Service<RigidbodyComponent> {
     private final Queue<RigidbodyJob> collisionJobs;
 
-    public RigidbodyService() {
+    public RigidbodyService(Scene scene) {
+        super(scene);
         collisionJobs = new ArrayDeque<>();
     }
 

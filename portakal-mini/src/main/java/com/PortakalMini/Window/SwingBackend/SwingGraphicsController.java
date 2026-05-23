@@ -4,6 +4,7 @@ import com.PortakalMini.Asset.Image.Sprite;
 import com.PortakalMini.Asset.Image.SpriteAtlas;
 import com.PortakalMini.Window.GraphicsController;
 
+import java.awt.geom.Rectangle2D;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -14,9 +15,13 @@ import java.awt.image.BufferedImage;
 public final class SwingGraphicsController extends GraphicsController {
 
     private Graphics2D graphics;
+    private Graphics2D rootGraphics;
+    private Graphics2D virtualGraphics;
 
     private int width;
     private int height;
+    private int rootWidth;
+    private int rootHeight;
 
     private Color clearColor = Color.WHITE;
     private Color drawColor = Color.BLACK;
@@ -24,9 +29,13 @@ public final class SwingGraphicsController extends GraphicsController {
     private Font font = new Font("Arial", Font.PLAIN, 16);
 
     public void setGraphics(Graphics2D graphics, int width, int height) {
+        this.rootGraphics = graphics;
         this.graphics = graphics;
         this.width = width;
         this.height = height;
+        this.rootWidth = width;
+        this.rootHeight = height;
+        this.virtualGraphics = null;
 
         configureGraphics();
     }
@@ -95,6 +104,7 @@ public final class SwingGraphicsController extends GraphicsController {
         }
     }
 
+    @Override
     public void setFont(Font font) {
         if (font == null) {
             throw new IllegalArgumentException("Font cannot be null");
@@ -105,6 +115,56 @@ public final class SwingGraphicsController extends GraphicsController {
         if (graphics != null) {
             graphics.setFont(font);
         }
+    }
+
+    @Override
+    public void beginVirtualSpace(int virtualWidth, int virtualHeight) {
+        if (virtualWidth <= 0 || virtualHeight <= 0) {
+            throw new IllegalArgumentException("Virtual size must be greater than zero.");
+        }
+
+        if (virtualGraphics != null) {
+            throw new IllegalStateException("Virtual space is already active.");
+        }
+
+        Graphics2D g = requireGraphics();
+
+        double scale = Math.min(
+            rootWidth / (double) virtualWidth,
+            rootHeight / (double) virtualHeight
+        );
+
+        int scaledWidth = Math.max(1, (int)Math.floor(virtualWidth * scale));
+        int scaledHeight = Math.max(1, (int)Math.floor(virtualHeight * scale));
+        int offsetX = (rootWidth - scaledWidth) / 2;
+        int offsetY = (rootHeight - scaledHeight) / 2;
+
+        virtualGraphics = (Graphics2D) g.create();
+        virtualGraphics.translate(offsetX, offsetY);
+        virtualGraphics.scale(scale, scale);
+        virtualGraphics.setClip(0, 0, virtualWidth, virtualHeight);
+
+        graphics = virtualGraphics;
+        width = virtualWidth;
+        height = virtualHeight;
+
+        configureGraphics();
+    }
+
+    @Override
+    public void endVirtualSpace() {
+        if (virtualGraphics == null) {
+            return;
+        }
+
+        virtualGraphics.dispose();
+        virtualGraphics = null;
+
+        graphics = rootGraphics;
+        width = rootWidth;
+        height = rootHeight;
+
+        configureGraphics();
     }
 
     @Override
@@ -162,6 +222,11 @@ public final class SwingGraphicsController extends GraphicsController {
     }
 
     @Override
+    public void drawRect(Rectangle2D rectangle) {
+        drawRect((int) rectangle.getX(), (int) rectangle.getY(), (int) rectangle.getWidth(), (int) rectangle.getHeight());
+    }
+
+    @Override
     public void drawRect(int x, int y, int width, int height) {
         Graphics2D g = requireGraphics();
         g.setColor(drawColor);
@@ -199,6 +264,12 @@ public final class SwingGraphicsController extends GraphicsController {
 
     @Override
     public void dispose() {
+        if (virtualGraphics != null) {
+            virtualGraphics.dispose();
+            virtualGraphics = null;
+        }
+
         graphics = null;
+        rootGraphics = null;
     }
 }

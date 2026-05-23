@@ -29,6 +29,8 @@ public class SoundManager {
     public static void playSound(SoundType type) {
         if (sounds.containsKey(type)) {
             sounds.get(type).play();
+        } else {
+            throw new IllegalArgumentException("This sound can not found, sound name: " + type.name());
         }
     }
 }

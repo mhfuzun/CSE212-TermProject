@@ -2,12 +2,13 @@ package com.PortakalMini.Services;
 
 import com.PortakalMini.Components.Component;
 import com.PortakalMini.Components.ScriptComponent;
+import com.PortakalMini.Scene.Scene;
 
 public class ScriptService extends Service<ScriptComponent<?>> {
     private boolean started;
 
-    public ScriptService() {
-        super();
+    public ScriptService(Scene scene) {
+        super(scene);
         started = false;
     }
 

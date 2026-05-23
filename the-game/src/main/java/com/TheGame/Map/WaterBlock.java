@@ -1,16 +1,12 @@
 package com.TheGame.Map;
 
-import com.PortakalMini.Entity;
 import com.PortakalMini.Types.*;
-import com.PortakalMini.Script.*;
+import com.TheGame.GameAssets;
 import com.PortakalMini.Asset.Image.*;
 import com.PortakalMini.Components.*;
 import com.PortakalMini.Components.Animation.*;
 
 import java.util.List;
-import java.util.ArrayList;
-import java.util.Map;
-import java.util.HashMap;
 
 public class WaterBlock extends Block {
     public List<Sprite> water_sprites;
@@ -18,8 +14,10 @@ public class WaterBlock extends Block {
     private AnimationComponent animationComponent;
     private AnimationClip waterAnimationClip;
 
-    public WaterBlock(List<Sprite> water_sprites, Transform transform) {
-        super(BlockType.WATER, water_sprites.get(0), transform);
+    public WaterBlock(Vector2 tilePos, Transform transform) {
+        super(BlockType.WATER, tilePos, transform);
+
+        water_sprites = GameAssets.gameAtlas.getSpritePackageWidthNames(BlockType.WATER.getSpriteNameList());
 
         waterAnimationClip = new AnimationClip(
             "idle",

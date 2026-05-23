@@ -43,6 +43,22 @@ public class Vector2 {
         return new Vector2(x / len, y / len);
     }
 
+    public Vector2 multiply(Vector2 other) {
+        return new Vector2(this.x * other.x, this.y * other.y);
+    }
+
+    public Vector2 rotateDeg(double angleDeg) {
+        double rad = Math.toRadians(angleDeg);
+
+        double cos = Math.cos(rad);
+        double sin = Math.sin(rad);
+
+        return new Vector2(
+            this.x * cos - this.y * sin,
+            this.x * sin + this.y * cos
+        );
+    }
+
     @Override
     public String toString() {
         return "Vector2(" + x + ", " + y + ")";

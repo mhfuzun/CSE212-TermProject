@@ -17,6 +17,10 @@ public final class Sprite {
         this(false, null, 0, 0, 0);
     }
 
+    public Sprite(Sprite sprite) {
+        this(sprite.visible, sprite.atlas, sprite.spriteID, sprite.width, sprite.height);
+    }
+
     public Sprite(SpriteAtlas atlas, int spriteID, double width, double height) {
         this(true, atlas, spriteID, width, height);
     }

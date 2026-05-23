@@ -1,28 +1,38 @@
 package com.TheGame.Map;
 
-import com.PortakalMini.Entity;
+import com.TheGame.Types.GameEntity;
+import com.TheGame.GameAssets;
+import com.TheGame.Types.Damage;
+import com.TheGame.Types.DamageType;
 import com.PortakalMini.Types.*;
 import com.PortakalMini.Script.*;
 import com.PortakalMini.Components.*;
 import com.PortakalMini.Asset.Image.*;
 
-public class Block extends PortakalScript {
-    private static final double PIXELS_PER_UNIT = 64.0;
+public class Block extends PortakalScript implements GameEntity {
+    private MapManager mapManager;
 
     private BlockType type;
     private Sprite sprite;
     private double health;
+    private Vector2 tilePos;
     private Transform transform;
 
     protected SpriteRendererComponent spriteRenderer;
     protected ColliderComponent<Collisions> colliderComponent;
 
-    public Block(BlockType type, Sprite sprite, Transform transform) {
+    public Block(BlockType type, Vector2 tilePos, Transform transform) {
         super();
         this.type = type;
-        this.health = 100;
-        this.sprite = sprite;
+        this.tilePos = tilePos;
         this.transform = transform;
+        
+        this.sprite = GameAssets.gameAtlas.getSpriteWidthName(type.getSpriteName());
+        this.health = type.getHealth();
+    }
+
+    public void setMapManager(MapManager mapManager) {
+        this.mapManager = mapManager;
     }
 
     @Override
@@ -33,7 +43,16 @@ public class Block extends PortakalScript {
         spriteRenderer.setLayer(type.getLayer());
         setTransform(transform);
         getTransform().scale(3);
-        if (type.isSolid()) addColliderComponent();
+
+        if (type.isSolid()) {
+            colliderComponent = addComponent(new ColliderComponent<>(true, false));
+            colliderComponent.addRectangle(
+                0.0f,
+                0.0f,
+                0.125f * type.getBlockSize(),
+                0.125f * type.getBlockSize()
+            );
+        }
     }
 
     @Override
@@ -41,16 +60,34 @@ public class Block extends PortakalScript {
         // Block update logic
     }
 
-    private void addColliderComponent() {
-        double colliderWidth = (sprite.getWidth()-3) / PIXELS_PER_UNIT;
-        double colliderHeight = (sprite.getHeight()-3) / PIXELS_PER_UNIT;
+    private void applyDamage(double damage) {
+        health -= damage;
+        if (health <= 0) {
+            mapManager.removeBlock(tilePos);
+            Destroy(Self());
+        }
+    }
 
-        colliderComponent = addComponent(new ColliderComponent<>(true, false));
-        colliderComponent.addRectangle(
-            -colliderWidth / 2.0,
-            -colliderHeight / 2.0,
-            colliderWidth,
-            colliderHeight
-        );
+    @Override
+    public void getDamage(Damage damage) {
+        if (damage.getType() == DamageType.BULLET) {
+            if (type.isBreakable() && type != BlockType.BIRD)
+                applyDamage(damage.getDamage());
+        }
+    }
+
+    public BlockType getType() {
+        return type;
+    }
+
+    public Vector2 getTilePos() {
+        return tilePos;
+    }
+
+    public void DestroyFromMapManager() {
+        if (mapManager != null) {
+            mapManager.removeBlock(tilePos);
+        }
+        Destroy(Self());
     }
 }

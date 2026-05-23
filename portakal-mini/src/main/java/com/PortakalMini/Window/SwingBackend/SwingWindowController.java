@@ -32,6 +32,8 @@ public class SwingWindowController extends WindowController {
 
     @Override
     public void create(String title, int width, int height) {
+        setWidth(width); setHeight(height); setTitle(title);
+        
         graphicsController = new SwingGraphicsController();
         inputController = new SwingInputController();
 

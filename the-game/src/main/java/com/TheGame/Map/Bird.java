@@ -1,19 +1,20 @@
 package com.TheGame.Map;
 
-import com.PortakalMini.Entity;
+import com.TheGame.GameAssets;
+import com.TheGame.SoundManager.SoundManager;
+import com.TheGame.SoundManager.SoundType;
+import com.TheGame.Types.Damage;
+import com.TheGame.Types.DamageType;
+
 import com.PortakalMini.Types.*;
-import com.PortakalMini.Script.*;
-import com.PortakalMini.Components.*;
 import com.PortakalMini.Asset.Image.*;
 
 public class Bird extends Block {
-    private Sprite idleSprite;
     private Sprite defeatedSprite;
 
-    public Bird(Sprite idleSprite, Sprite defeatedSprite, Transform transform) {
-        super(BlockType.BIRD, idleSprite, transform);
-        this.idleSprite = idleSprite;
-        this.defeatedSprite = defeatedSprite;
+    public Bird(Vector2 tilePos, Transform transform) {
+        super(BlockType.BIRD, tilePos, transform);
+        this.defeatedSprite = GameAssets.gameAtlas.getSpritePackageWidthNames(BlockType.BIRD.getSpriteNameList()).get(1);
     }
 
     public void defeat() {
@@ -29,6 +30,14 @@ public class Bird extends Block {
     @Override
     public void Update(double deltaTime) {
         // Bullet update logic
+    }
+
+    @Override
+    public void getDamage(Damage damage) {
+        if (damage.getType() == DamageType.BULLET) {
+            SoundManager.playSound(SoundType.BASEDOWN);
+            defeat();
+        }
     }
 
 }

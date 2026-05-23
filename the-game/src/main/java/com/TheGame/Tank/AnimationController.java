@@ -1,11 +1,13 @@
 package com.TheGame.Tank;
 
 import com.PortakalMini.Components.Animation.*;
+import com.PortakalMini.Asset.Image.Sprite;
 import com.PortakalMini.Asset.Image.SpriteAtlas;
 import com.PortakalMini.Components.AnimationComponent;
 
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Collections;
 
 public class AnimationController {
     private AnimationClip idleClip;
@@ -13,6 +15,7 @@ public class AnimationController {
     private AnimationClip moveBackwardClip;
     private AnimationClip moveLeftClip;
     private AnimationClip moveRightClip;
+    private AnimationClip bornAnimaiton;
 
     private AnimationComponent animationComponent;
 
@@ -30,18 +33,19 @@ public class AnimationController {
     }
 
     public void buildClips(SpriteAtlas battleCityAtlas, TankType type) {
+        String tankColor = type.getSpriteColor();
+        int tankRow = type.getSpriteRow();
+        double moveFrameDuration = 0.06f;
+        double bronFrameDuration = 0.06f;
+        
         idleClip = new AnimationClip(
             "idle",
             new ArrayList<AnimationFrame>(List.of(
-                new AnimationFrame(battleCityAtlas.getSpriteWidthName("yellow_tank_0_0"), 0.2)
+                new AnimationFrame(battleCityAtlas.getSpriteWidthName(tankColor + "_tank_" + tankRow + "_0"), 0.2)
             )),
             true
         );
         animationComponent.addClip(idleClip);
-
-        String tankColor = type.getSpriteColor();
-        int tankRow = type.getSpriteRow();
-        double moveFrameDuration = 0.06f;
 
         moveForwardClip = new AnimationClip(
             "moveForward",
@@ -79,9 +83,23 @@ public class AnimationController {
             true
         );
 
+        List<Sprite> bornSpriteList = new ArrayList<>();
+        List<Sprite> bronSpriteListReversed = new ArrayList<>(
+            battleCityAtlas.getSpritePackageWidthGridName("star", 1, 4)
+        );
+        Collections.reverse(bronSpriteListReversed);
+        bornSpriteList.addAll(battleCityAtlas.getSpritePackageWidthGridName("star", 1, 4));
+        bornSpriteList.addAll(bronSpriteListReversed);
+        bornAnimaiton = new AnimationClip(
+            "born", 
+            List2Frames.convert(bornSpriteList, bronFrameDuration),
+            true
+        );
+
         animationComponent.addClip(moveForwardClip);
         animationComponent.addClip(moveBackwardClip);
         animationComponent.addClip(moveLeftClip);
         animationComponent.addClip(moveRightClip);
+        animationComponent.addClip(bornAnimaiton);
     }
 }

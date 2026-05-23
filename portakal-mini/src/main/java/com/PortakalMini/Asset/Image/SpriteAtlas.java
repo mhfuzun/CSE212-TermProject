@@ -85,6 +85,18 @@ public final class SpriteAtlas {
         return sprites;
     }
 
+    public List<Sprite> getSpritePackageWidthGridName(String gridName, int row, int col) {
+        List<Sprite> sprites = new ArrayList<>();
+
+        for (int i=0; i<row; i++) {
+            for (int j=0; j<col; j++) {
+                sprites.add(getSpriteWidthName(gridName + "_" + i + "_" + j));
+            }
+        }
+
+        return sprites;
+    }
+
     public Sprite getSprite(int spriteID) {
         return new Sprite(
             this,

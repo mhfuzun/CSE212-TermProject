@@ -21,6 +21,10 @@ public class Transform {
         );
     }
 
+    public Transform(Vector2 position) {
+        this(position.x, position.y);
+    }
+
     public Transform(double x, double y) {
         this(new Vector2(x, y), 0, new Vector2(1, 1));   
     }
@@ -73,6 +77,17 @@ public class Transform {
 
     public void setScale(Vector2 scale) {
         this.scale = scale;
+    }
+
+    public static Transform combine(Transform parent, Transform local) {
+        Vector2 scaledLocalPosition = local.position.multiply(parent.scale);
+        Vector2 rotatedLocalPosition = scaledLocalPosition.rotateDeg(parent.rotation);
+
+        Vector2 worldPosition = parent.position.add(rotatedLocalPosition);
+        double worldRotation = parent.rotation + local.rotation;
+        Vector2 worldScale = parent.scale.multiply(local.scale);
+
+        return new Transform(worldPosition, worldRotation, worldScale);
     }
 
     // toString

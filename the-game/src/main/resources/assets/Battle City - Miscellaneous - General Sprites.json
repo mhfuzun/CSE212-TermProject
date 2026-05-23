@@ -1,6 +1,5 @@
 {
-  "image": "Battle City - Miscellaneous - General Sprites.png",
-  "transparentColor": "#000000",
+  "image": "Battle City - Miscellaneous - General Sprites_edited2.png",
 
   "grids": {
     "yellow_tank": {
@@ -90,6 +89,14 @@
       "h": 8,
       "cols": 5,
       "rows": 2
+    },
+    "xp": {
+      "x": 289,
+      "y": 164,
+      "w": 14,
+      "h": 7,
+      "cols": 5,
+      "rows": 1
     }
   },
 
@@ -159,6 +166,18 @@
       "y": 192,
       "w": 8,
       "h": 8
+    },
+    "sideBar": {
+      "x": 368,
+      "y": 0,
+      "w": 32,
+      "h": 240
+    },
+    "flag": {
+      "x": 286,
+      "y": 205,
+      "w": 16,
+      "h": 15
     }
   }
 }

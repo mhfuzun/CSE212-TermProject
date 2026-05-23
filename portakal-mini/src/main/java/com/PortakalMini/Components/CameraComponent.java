@@ -1,6 +1,6 @@
 package com.PortakalMini.Components;
 
-import com.PortakalMini.Services.Camera2D;
+import com.PortakalMini.Services.Render.Camera2D;
 
 public class CameraComponent extends Component {
     // 1 world unit kaç pixel?
@@ -27,12 +27,37 @@ public class CameraComponent extends Component {
         return pixelsPerUnit * zoom;
     }
 
+    public void setPixelsPerUnit(double pixelsPerUnit) {
+        if (pixelsPerUnit <= 0) {
+            throw new IllegalArgumentException("Pixels per unit must be greater than zero.");
+        }
+
+        this.pixelsPerUnit = pixelsPerUnit;
+    }
+
+    public void setZoom(double zoom) {
+        if (zoom <= 0) {
+            throw new IllegalArgumentException("Zoom must be greater than zero.");
+        }
+
+        this.zoom = zoom;
+    }
+
     public int getVirtualWidth() {
         return virtualWidth;
     }
 
     public int getVirtualHeight() {
         return virtualHeight;
+    }
+
+    public void setVirtualSize(int virtualWidth, int virtualHeight) {
+        if (virtualWidth <= 0 || virtualHeight <= 0) {
+            throw new IllegalArgumentException("Virtual size must be greater than zero.");
+        }
+
+        this.virtualWidth = virtualWidth;
+        this.virtualHeight = virtualHeight;
     }
 
     public int getLayerMask() {
@@ -50,8 +75,8 @@ public class CameraComponent extends Component {
 
     public Camera2D getCamera2D() {
         return new Camera2D(
-            getOwner().getTransform().position, 
-            getOwner().getTransform().rotation, 
+            getOwner().getWorldTransform().position, 
+            getOwner().getWorldTransform().rotation, 
             getPixelsPerUnit());
     }
 }
