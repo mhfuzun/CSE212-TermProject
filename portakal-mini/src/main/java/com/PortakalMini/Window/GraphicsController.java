@@ -18,6 +18,12 @@ public abstract class GraphicsController {
     public abstract void endVirtualSpace();
     public abstract void drawSprite(Sprite sprite, int x, int y, int scale);
     public abstract void drawSprite(Sprite sprite, int x, int y, int scale, double rotation);
+    public void drawSprite(Sprite sprite, int x, int y, double scale) {
+        drawSprite(sprite, x, y, scale, 0);
+    }
+    public void drawSprite(Sprite sprite, int x, int y, double scale, double rotation) {
+        drawSprite(sprite, x, y, (int)Math.round(scale), rotation);
+    }
     public abstract void drawRect(Rectangle2D rectangle);
     public abstract void drawRect(int x, int y, int width, int height);
     public abstract void fillRect(int x, int y, int width, int height);

@@ -28,6 +28,7 @@ public class SwingWindowController extends WindowController {
     @Override
     public void setEngine(PortakalMini engine) {
         this.engine = engine;
+        setOptionPane(new SwingWindowOptionPane());
     }
 
     @Override

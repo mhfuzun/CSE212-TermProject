@@ -6,9 +6,11 @@ import java.util.List;
 
 import com.PortakalMini.Components.CanvasComponent;
 import com.PortakalMini.Components.Canvas.CanvasImage;
+import com.PortakalMini.Components.Canvas.CanvasPanelBox;
 import com.PortakalMini.Types.Vector2;
 import com.TheGame.GameAssets;
-import com.TheGame.Tank.PlayerType;
+import com.TheGame.GameCfg;
+import com.TheGame.GameScene.Tank.PlayerType;
 
 public class CanvasManager {
     private static final int MAX_ENEMY_LOGOS = 20;
@@ -22,10 +24,18 @@ public class CanvasManager {
     private CanvasNumber stageNumber;
     private CanvasPauseText pauseText;
     private CanvasGameOverText gameOverText;
+    private int mapWidthTiles;
+    private int windowWidth;
     
     public CanvasManager() {
+        this(26, 1000);
+    }
+
+    public CanvasManager(int mapWidthTiles, int windowWidth) {
         canvas = new CanvasComponent(0);
         enemyLogos = new ArrayList<>();
+        this.mapWidthTiles = mapWidthTiles;
+        this.windowWidth = windowWidth;
     }
 
     public void startLayout() {
@@ -34,16 +44,18 @@ public class CanvasManager {
     }
 
     private void createRightPanel() {
-        addPanelBox(824, 40, 148, 720, true, new Color(110, 110, 110), 0);
-        addPanelBox(824, 40, 148, 720, false, Color.BLACK, 1);
+        double panelX = getPanelX();
 
-        createEnemyLogoGrid(850, 62);
+        addPanelBox(panelX, 40, GameCfg.SIDE_PANEL_WIDTH, 720, true, new Color(110, 110, 110), 0);
+        addPanelBox(panelX, 40, GameCfg.SIDE_PANEL_WIDTH, 720, false, Color.BLACK, 1);
 
-        playerOneLives = new CanvasPlayerLives(canvas, PlayerType.PLAYER1, "IP", 848, 454);
-        playerTwoLives = new CanvasPlayerLives(canvas, PlayerType.PLAYER2, "IIP", 848, 532);
+        createEnemyLogoGrid(panelX + 26, 62);
+
+        playerOneLives = new CanvasPlayerLives(canvas, PlayerType.PLAYER1, "IP", panelX + 24, 454);
+        playerTwoLives = new CanvasPlayerLives(canvas, PlayerType.PLAYER2, "IIP", panelX + 24, 532);
 
         CanvasImage flag = new CanvasImage(
-            CanvasCoordinate.transform(904, 642),
+            CanvasCoordinate.transform(panelX + 80, 642),
             new Vector2(0.5f, 0.0f),
             GameAssets.gameAtlas.getSpriteWidthName("flag")
         );
@@ -54,7 +66,7 @@ public class CanvasManager {
         stageNumber = new CanvasNumber(
             canvas,
             2,
-            CanvasCoordinate.position(890, 728),
+            CanvasCoordinate.position(panelX + 66, 728),
             ITEM_SCALE
         );
         stageNumber.setLayer(3);
@@ -79,8 +91,10 @@ public class CanvasManager {
     }
 
     private void createCenterStatusTexts() {
+        double centerX = GameCfg.getMapScreenCenterX(windowWidth, mapWidthTiles);
+
         pauseText = new CanvasPauseText(
-            CanvasCoordinate.transform(500, 390),
+            CanvasCoordinate.transform(centerX, 390),
             new Vector2(0.5f, 0.5f)
         );
         pauseText.getTransform().setScale(new Vector2(4, 4));
@@ -89,7 +103,7 @@ public class CanvasManager {
         canvas.addCanvasObject(pauseText);
 
         gameOverText = new CanvasGameOverText(
-            CanvasCoordinate.transform(500, 425),
+            CanvasCoordinate.transform(centerX, 425),
             new Vector2(0.5f, 0.5f)
         );
         gameOverText.getTransform().setScale(new Vector2(4, 4));
@@ -170,5 +184,11 @@ public class CanvasManager {
 
     public CanvasComponent getCanvasComponent() {
         return canvas;
+    }
+
+    private double getPanelX() {
+        return GameCfg.getMapScreenLeft(windowWidth, mapWidthTiles)
+            + GameCfg.getMapPixelWidth(mapWidthTiles)
+            + GameCfg.SIDE_PANEL_GAP;
     }
 }

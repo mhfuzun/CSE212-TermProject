@@ -18,6 +18,10 @@ public class RenderExecuter {
         this.jobQueue = jobQueue;
     }
 
+    public void addJobs(List<RenderJob> jobs) {
+        jobQueue.addAll(jobs);
+    }
+
     public void addJob(RenderJob job) {
         jobQueue.add(job);
     }

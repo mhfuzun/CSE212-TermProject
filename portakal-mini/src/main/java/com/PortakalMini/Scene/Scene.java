@@ -18,12 +18,16 @@ import com.PortakalMini.Services.AnimationService;
 import com.PortakalMini.Services.Physics.ColliderService;
 import com.PortakalMini.Services.Physics.RigidbodyService;
 import com.PortakalMini.Services.Render.RenderExecuter;
+import com.PortakalMini.Services.Render.RenderRectangle;
 import com.PortakalMini.Types.Vector2;
 
+import java.awt.Color;
+import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.List;
 
 public class Scene {
+    private final String name;
     private PortakalMini portakal;
 
     private List<Entity> entities;
@@ -39,8 +43,12 @@ public class Scene {
 
     private SceneBackground background;
     private Vector2 windowSizes = new Vector2();
+    private boolean started;
 
-    public Scene() {
+    public Scene(String name) {
+        this.name = name;
+        this.started = false;
+
         background = new SolidColorBackground();
 
         entities = new ArrayList<Entity>();
@@ -58,6 +66,11 @@ public class Scene {
     }
 
     public void Start() {
+        if (started) {
+            return;
+        }
+
+        started = true;
         spriteRendererService.Start();
         cameraService.Start();
         scriptService.Start();
@@ -77,6 +90,7 @@ public class Scene {
         colliderService.Update(deltaTime);
         rigidbodyService.completeCollisionJobs();
         scriptService.Update(deltaTime);
+        canvasService.Update(deltaTime);
     }
 
     public void render(GraphicsController graphics) {
@@ -102,9 +116,20 @@ public class Scene {
                 spriteRendererService.getRenderList(renderExecuter);
 
                 // debug amaçlı collider render işlemi
-                // for (Rectangle2D.Double r : colliderService.getRenderItems()) {
-                //     renderExecuter.addJob(new RenderRectangle(0, new Vector2(r.getX(), r.getY()), r.getWidth(), r.getHeight(), false, Color.GREEN));
-                // }
+                if (PortakalSettings.DEBUG) {
+                    for (Rectangle2D.Double r : colliderService.getRenderItems()) {
+                        renderExecuter.addJob(
+                            new RenderRectangle(
+                                0,
+                                new Vector2(r.getX(), r.getY()), 
+                                r.getWidth(), 
+                                r.getHeight(), 
+                                false,
+                                Color.GREEN
+                            )
+                        );
+                    }
+                }
 
                 graphics.beginVirtualSpace(camera.getVirtualWidth(), camera.getVirtualHeight());
                 try {
@@ -131,6 +156,14 @@ public class Scene {
             canvasService.getRenderList(canvasRenderExecuter);
             canvasRenderExecuter.renderAll(graphics, viewportWidth, viewportHeight, 1);
         }
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public boolean isStarted() {
+        return started;
     }
 
     public Entity newEntity(int id, String name) {

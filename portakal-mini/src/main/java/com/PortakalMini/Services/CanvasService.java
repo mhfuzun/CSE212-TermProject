@@ -13,6 +13,18 @@ public class CanvasService extends Service<CanvasComponent> {
         super(scene);
     }
 
+    @Override
+    public void Update(double deltaTime) {
+        applyPendingChanges();
+        beginIteration();
+
+        for (CanvasComponent canvas : getComponents()) {
+            canvas.update(deltaTime);
+        }
+
+        finishIteration();
+    }
+
     public void getRenderList(RenderExecuter renderExecuter) {
         applyPendingChanges();
         beginIteration();
@@ -24,7 +36,7 @@ public class CanvasService extends Service<CanvasComponent> {
 
             for (CanvasObject canvasObject : canvas.getCanvasObjects()) {
                 if (canvasObject.isActive()) {
-                    renderExecuter.addJob(canvasObject.getRenderJob());
+                    renderExecuter.addJobs(canvasObject.getRenderJobs());
                 }
             }
         }

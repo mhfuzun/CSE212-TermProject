@@ -1,5 +1,7 @@
 package com.PortakalMini.Components.Canvas;
 
+import java.util.List;
+
 import com.PortakalMini.Services.Render.RenderJob;
 import com.PortakalMini.Services.Render.RenderText;
 import com.PortakalMini.Types.Transform;
@@ -32,14 +34,16 @@ public class CanvasText extends CanvasObject {
         return font;
     }
 
-    public RenderJob getRenderJob() {
-        return new RenderText(
-            0,
-            text,
-            (int)getTransform().position.multiply(getWindowSize()).x,
-            (int)getTransform().position.multiply(getWindowSize()).y,
-            getLayer(),
-            font
+    public List<RenderJob> getRenderJobs() {
+        return List.of(
+            new RenderText(
+                0,
+                text,
+                (int)getTransform().position.multiply(getWindowSize()).x,
+                (int)getTransform().position.multiply(getWindowSize()).y,
+                getLayer(),
+                font
+            )
         );
     }
 }

@@ -7,6 +7,7 @@ import java.util.HashMap;
 
 public class SoundManager {
     private static Map<SoundType, Sound> sounds = new HashMap<>();
+    private static boolean soundEnabled = true;
 
     public static void loadSounds() {
         sounds.clear();
@@ -27,10 +28,39 @@ public class SoundManager {
     }
 
     public static void playSound(SoundType type) {
+        if (!soundEnabled) {
+            return;
+        }
+
         if (sounds.containsKey(type)) {
             sounds.get(type).play();
-        } else {
-            throw new IllegalArgumentException("This sound can not found, sound name: " + type.name());
+        }
+    }
+
+    public static void stopSound(SoundType type) {
+        if (sounds.containsKey(type)) {
+            sounds.get(type).stop();
+        }
+    }
+
+    public static boolean isSoundEnabled() {
+        return soundEnabled;
+    }
+
+    public static void setSoundEnabled(boolean enabled) {
+        soundEnabled = enabled;
+        if (!soundEnabled) {
+            stopAllSounds();
+        }
+    }
+
+    public static void toggleSoundEnabled() {
+        setSoundEnabled(!soundEnabled);
+    }
+
+    private static void stopAllSounds() {
+        for (Sound sound : sounds.values()) {
+            sound.stop();
         }
     }
 }

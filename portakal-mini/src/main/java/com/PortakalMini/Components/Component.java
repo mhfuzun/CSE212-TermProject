@@ -31,4 +31,11 @@ public abstract class Component {
     public void setOwner(Entity entity) {
         this.entity = entity;
     }
+
+    public void start() {
+    }
+
+    public void update(double deltaTime) {
+        
+    }
 }

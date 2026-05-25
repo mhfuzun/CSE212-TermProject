@@ -1,5 +1,8 @@
 package com.PortakalMini.Components.Canvas;
 
+import java.util.Collections;
+import java.util.List;
+
 import com.PortakalMini.Components.CanvasComponent;
 import com.PortakalMini.Services.Render.RenderJob;
 import com.PortakalMini.Types.Transform;
@@ -22,7 +25,39 @@ public abstract class CanvasObject {
         this.pivot = pivot;
     }
 
-    public abstract RenderJob getRenderJob();
+    public abstract List<RenderJob> getRenderJobs();
+
+    public List<CanvasObject> getChildren() {
+        return Collections.emptyList();
+    }
+
+    public Vector2 getSize() {
+        return new Vector2();
+    }
+
+    public void setSize(Vector2 size) {
+    }
+
+    public boolean containsPoint(Vector2 canvasPoint) {
+        Vector2 size = getSize();
+        if (size.x <= 0 || size.y <= 0) {
+            return false;
+        }
+
+        Vector2 topLeft = getTopLeft();
+        return canvasPoint.x >= topLeft.x
+            && canvasPoint.x <= topLeft.x + size.x
+            && canvasPoint.y >= topLeft.y
+            && canvasPoint.y <= topLeft.y + size.y;
+    }
+
+    public Vector2 getTopLeft() {
+        Vector2 size = getSize();
+        return new Vector2(
+            transform.position.x - size.x * pivot.x,
+            transform.position.y - size.y * pivot.y
+        );
+    }
 
     public CanvasComponent getCanvasComponent() {
         return canvasComponent;
@@ -66,5 +101,13 @@ public abstract class CanvasObject {
 
     public Vector2 getWindowSize() {
         return canvasComponent.getCanvasService().getWindowSize();
+    }
+
+    protected Vector2 getCanvasDimension() {
+        if (canvasComponent == null) {
+            return new Vector2(1000, 800);
+        }
+
+        return canvasComponent.getCanvasDimension();
     }
 }

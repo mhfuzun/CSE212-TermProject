@@ -1,5 +1,7 @@
 package com.PortakalMini.Components.Canvas;
 
+import java.util.List;
+
 import com.PortakalMini.Asset.Image.Sprite;
 import com.PortakalMini.Services.Render.RenderCanvasSprite;
 import com.PortakalMini.Services.Render.RenderJob;
@@ -23,15 +25,18 @@ public class CanvasImage extends CanvasObject {
         this.sprite = sprite;
     }
 
-    public RenderJob getRenderJob() {
-        return new RenderCanvasSprite(
-            0,
-            sprite,
-            getTransform().position.multiply(getWindowSize()),
-            (int)Math.round(getTransform().getScale().x),
-            getLayer(),
-            getTransform().rotation,
-            getPivot()
+    @Override
+    public List<RenderJob> getRenderJobs() {
+        return List.of(
+            new RenderCanvasSprite(
+                0,
+                sprite,
+                getTransform().position.multiply(getWindowSize()),
+                getTransform().getScale().x,
+                getLayer(),
+                getTransform().rotation,
+                getPivot()
+            )
         );
     }
 }

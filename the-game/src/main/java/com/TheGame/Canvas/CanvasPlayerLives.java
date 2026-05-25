@@ -9,7 +9,7 @@ import com.PortakalMini.Components.Canvas.CanvasTextFont;
 import com.PortakalMini.Components.CanvasComponent;
 import com.PortakalMini.Types.Vector2;
 import com.TheGame.GameAssets;
-import com.TheGame.Tank.PlayerType;
+import com.TheGame.GameScene.Tank.PlayerType;
 
 public class CanvasPlayerLives {
     private static final int ITEM_SCALE = 3;

@@ -7,12 +7,24 @@ import com.TheGame.SoundManager.SoundManager;
 public class GameAssets {
     public static SoundManager soundManager;
     public static SpriteAtlas gameAtlas;
+    public static SpriteAtlas gameAtlas2;
+    public static SpriteAtlas burgerBtn;
+    public static SpriteAtlas gameMenuBurgerBtn;
 
     public static void setSoundManager(SoundManager _soundManager) {
         soundManager = _soundManager;
     }
 
-    public static void setGameAtlas(SpriteAtlas _gameAtlas) {
-        gameAtlas = _gameAtlas;
+    public static void setGameAtlas(SpriteAtlas atlas) {
+        gameAtlas = atlas;
+    }
+
+    public static void setGameAtlas2(SpriteAtlas atlas) {
+        gameAtlas2 = atlas;
+    }
+
+    public static void setGameMenuBurgerBtn(SpriteAtlas atlas) {
+        burgerBtn = atlas;
+        gameMenuBurgerBtn = atlas;
     }
 }

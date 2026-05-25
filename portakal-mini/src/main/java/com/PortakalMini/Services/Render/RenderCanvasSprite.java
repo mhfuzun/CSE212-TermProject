@@ -7,7 +7,7 @@ import com.PortakalMini.Window.GraphicsController;
 public class RenderCanvasSprite extends RenderJob {
     private final Sprite sprite;
     private final Vector2 position;
-    private final int scale;
+    private final double scale;
     private final double rotation;
     private final Vector2 pivot;
 
@@ -15,7 +15,7 @@ public class RenderCanvasSprite extends RenderJob {
         int id,
         Sprite sprite,
         Vector2 position,
-        int scale,
+        double scale,
         int layer,
         double rotation,
         Vector2 pivot

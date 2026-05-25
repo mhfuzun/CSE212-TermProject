@@ -169,11 +169,21 @@ public final class SwingGraphicsController extends GraphicsController {
 
     @Override
     public void drawSprite(Sprite sprite, int x, int y, int scale) {
-        drawSprite(sprite, x, y, scale, 0);
+        drawSprite(sprite, x, y, (double)scale, 0);
     }
 
     @Override
     public void drawSprite(Sprite sprite, int x, int y, int scale, double rotation) {
+        drawSprite(sprite, x, y, (double)scale, rotation);
+    }
+
+    @Override
+    public void drawSprite(Sprite sprite, int x, int y, double scale) {
+        drawSprite(sprite, x, y, scale, 0);
+    }
+
+    @Override
+    public void drawSprite(Sprite sprite, int x, int y, double scale, double rotation) {
         if (sprite == null) {
             return;
         }
@@ -193,8 +203,8 @@ public final class SwingGraphicsController extends GraphicsController {
         int sx2 = region.x + region.width;
         int sy2 = region.y + region.height;
 
-        int drawWidth = region.width * scale;
-        int drawHeight = region.height * scale;
+        int drawWidth = Math.max(1, (int)Math.round(region.width * scale));
+        int drawHeight = Math.max(1, (int)Math.round(region.height * scale));
 
         Graphics2D rotatedGraphics = (Graphics2D) g.create();
         rotatedGraphics.translate(x + drawWidth / 2.0, y + drawHeight / 2.0);

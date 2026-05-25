@@ -1,22 +1,24 @@
 package com.PortakalMini;
 
-import java.util.List;
-import java.util.ArrayList;
+import java.util.Map;
+import java.util.HashMap;
 
 import com.PortakalMini.Asset.AssetManager;
 import com.PortakalMini.Scene.Scene;
 import com.PortakalMini.Types.Vector2;
 import com.PortakalMini.Window.GraphicsController;
 import com.PortakalMini.Window.InputController;
+import com.PortakalMini.Window.WindowOptionPane;
 import com.PortakalMini.Window.WindowController;
 
 
 public class PortakalMini {
     private final WindowController windowController;
     private final AssetManager assetManager;
-    
     private Scene currentScene;
-    private List<Scene> scenes;
+    private Map<String, Scene> scenes;
+    
+    public static WindowOptionPane optionPane = new WindowOptionPane();
 
     private boolean running;
 
@@ -24,9 +26,10 @@ public class PortakalMini {
         this.windowController = windowController;
         this.assetManager = new AssetManager();
 
-        scenes = new ArrayList<Scene>();
+        scenes = new HashMap<>();
 
         this.windowController.setEngine(this);
+        PortakalMini.optionPane = this.windowController.getOptionPane();
     }
 
     public void createWindow(String title, int width, int height) {
@@ -68,17 +71,46 @@ public class PortakalMini {
     }
 
     public void addScene(Scene scene) {
-        scenes.add(scene);
+        if (scenes.containsKey(scene.getName())) {
+            throw new IllegalArgumentException("Scene with name " + scene.getName() + " already exists");
+        }
+        
+        scenes.put(scene.getName(), scene);
         scene.setPortakal(this);
     }
 
     public void removeScene(Scene scene) {
-        scenes.remove(scene);
+        scenes.remove(scene.getName());
         scene.setPortakal(null);
+    }
+
+    public void setScene(String name, Scene scene) {
+        if (!scenes.containsKey(name)) {
+            throw new IllegalArgumentException("Scene with name " + name + " did NOT exist!");
+        }
+        
+        scenes.put(name, scene);
+        scene.setPortakal(this);
+    }
+
+    public Scene getScene(String name) {
+        if (!scenes.containsKey(name)) {
+            throw new IllegalArgumentException("Scene with name " + name + " did NOT exist!");
+        }
+
+        return scenes.get(name);
+    }
+
+    public void setCurrentScene(String name) {
+        setCurrentScene(getScene(name));
     }
 
     public void setCurrentScene(Scene scene) {
         currentScene = scene;
+
+        if (running && currentScene != null) {
+            currentScene.Start();
+        }
     }
 
     public Scene getCurrentScene() {

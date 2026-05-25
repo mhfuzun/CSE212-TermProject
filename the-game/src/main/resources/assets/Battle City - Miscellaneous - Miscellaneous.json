@@ -1,0 +1,22 @@
+{
+  "image": "Battle City - Miscellaneous - Miscellaneous_edited2.png",
+
+  "grids": {
+  },
+
+  "sprites": {
+    "gameTitle": {
+      "x": 28,
+      "y": 40,
+      "w": 188,
+      "h": 68
+    },
+
+    "tankLogo": {
+      "x": 3,
+      "y": 228,
+      "w": 13,
+      "h": 13
+    }
+  }
+}

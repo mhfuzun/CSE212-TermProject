@@ -7,6 +7,7 @@ public abstract class WindowController {
     private int width;
     private int height;
     private boolean running;
+    private WindowOptionPane optionPane = new WindowOptionPane();
 
     public abstract void setEngine(PortakalMini engine);
     public abstract void create(String title, int width, int height);
@@ -14,6 +15,14 @@ public abstract class WindowController {
 
     public abstract GraphicsController getGraphicsController();
     public abstract InputController getInputController();
+
+    public WindowOptionPane getOptionPane() {
+        return optionPane;
+    }
+
+    protected void setOptionPane(WindowOptionPane optionPane) {
+        this.optionPane = optionPane == null ? new WindowOptionPane() : optionPane;
+    }
 
     public String getTitle() {
         return title;
