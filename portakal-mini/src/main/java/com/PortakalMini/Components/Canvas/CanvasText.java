@@ -1,5 +1,6 @@
 package com.PortakalMini.Components.Canvas;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.PortakalMini.Services.Render.RenderJob;
@@ -34,16 +35,25 @@ public class CanvasText extends CanvasObject {
         return font;
     }
 
-    public List<RenderJob> getRenderJobs() {
-        return List.of(
+    @Override
+    public List<RenderJob> getRenderJobs(Transform parentTransform) {
+        Transform transform = Transform.combine(parentTransform, getTransform());
+        List<RenderJob> jobs = new ArrayList<>();
+        jobs.addAll(
+            super.getRenderJobs(transform)
+        );
+
+        jobs.add(
             new RenderText(
                 0,
                 text,
-                (int)getTransform().position.multiply(getWindowSize()).x,
-                (int)getTransform().position.multiply(getWindowSize()).y,
+                (int)(transform.position.multiply(getWindowSize()).x),
+                (int)(transform.position.multiply(getWindowSize()).y),
                 getLayer(),
                 font
             )
         );
+
+        return jobs;
     }
 }

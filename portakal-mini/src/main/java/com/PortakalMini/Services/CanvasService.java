@@ -4,6 +4,7 @@ import com.PortakalMini.Components.CanvasComponent;
 import com.PortakalMini.Components.Canvas.CanvasObject;
 import com.PortakalMini.Scene.Scene;
 import com.PortakalMini.Services.Render.RenderExecuter;
+import com.PortakalMini.Types.Transform;
 import com.PortakalMini.Types.Vector2;
 
 public class CanvasService extends Service<CanvasComponent> {
@@ -36,7 +37,7 @@ public class CanvasService extends Service<CanvasComponent> {
 
             for (CanvasObject canvasObject : canvas.getCanvasObjects()) {
                 if (canvasObject.isActive()) {
-                    renderExecuter.addJobs(canvasObject.getRenderJobs());
+                    renderExecuter.addJobs(canvasObject.getRenderJobs(new Transform()));
                 }
             }
         }

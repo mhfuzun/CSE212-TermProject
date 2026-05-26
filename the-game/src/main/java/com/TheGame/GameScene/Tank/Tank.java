@@ -31,6 +31,7 @@ public abstract class Tank extends PortakalScript implements Collisions, GameEnt
 
     private boolean readyToPlay = false;
     private double waitForBorn = GameCfg.TANK_BORN_DURATION;
+    private int activeBulletCount = 0;
 
     public Tank(TankType type) {
         super();
@@ -198,14 +199,38 @@ public abstract class Tank extends PortakalScript implements Collisions, GameEnt
         return type.canBreakSteelBlocks();
     }
 
+    public int getMaxSimultaneousShots() {
+        return 1;
+    }
+
+    public double getBulletSpeedMultiplier() {
+        return 1.0;
+    }
+
+    public void bulletDestroyed() {
+        activeBulletCount = Math.max(0, activeBulletCount - 1);
+    }
+
     private void setColliderEnabled(boolean enabled) {
         if (colliderComponent != null) {
             colliderComponent.setEnable(enabled);
         }
     }
 
-    public void attack(Vector2 direction, BulletType bulletType) {
+    public boolean attack(Vector2 direction, BulletType bulletType) {
+        if (activeBulletCount >= getMaxSimultaneousShots()) {
+            return false;
+        }
+
+        activeBulletCount++;
         SoundManager.playSound(SoundType.ATTACK);
-        InstanceFromScript(200, "bullet", new Bullet(bulletType, this, getTransform(), direction));
+        InstanceFromScript(200, "bullet", new Bullet(
+            bulletType,
+            this,
+            getTransform(),
+            direction,
+            getBulletSpeedMultiplier()
+        ));
+        return true;
     }
 }

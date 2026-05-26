@@ -27,6 +27,8 @@ public class GameCfg {
     public static final int TANK_SPRITE_MAX_ROW = 7;
     public static final double PLAYER_MIN_ATTACK_COOLDOWN = 0.15;
     public static final double PLAYER_STAR_ATTACK_COOLDOWN_REDUCTION = 0.05;
+    public static final double PLAYER_STAR_BULLET_SPEED_MULTIPLIER = 1.5;
+    public static boolean cheatsEnabled = false;
 
     public static final String ABOUT_MSG = "Muhammet Furkan UZUN\n20220701005\nmuhammetfurkan.uzun@std.yeditepe.edu.tr\n\n"
                 + "Credit:\n* The texture ripped by Zephiel87"
@@ -37,6 +39,7 @@ public class GameCfg {
             + "Player 2: move with the arrow keys, fire with Enter.\n"
             + "Objective: protect the eagle base and destroy every enemy tank.\n"
             + "Power-ups can grant shield, freeze time, protect the base, upgrade your tank, bomb enemies, or add an extra life.\n"
+            + "Options can enable cheats. When cheats are enabled: F9 destroys all enemies, F10 gives shield, F11 spawns the next power-up, and F12 protects the base.\n"
             + "Use the burger button or Escape to pause the game.\n"
             + "In Construction mode, move the cursor with W/A/S/D or arrow keys and press Space to change the selected tile.";
 

@@ -1,6 +1,7 @@
 package com.PortakalMini.Components.Canvas;
 
 import java.awt.Color;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.PortakalMini.Services.Render.Camera2D;
@@ -40,9 +41,16 @@ public class CanvasPanelBox extends CanvasObject {
     }
 
     @Override
-    public List<RenderJob> getRenderJobs() {
+    public List<RenderJob> getRenderJobs(Transform parentTransform) {
+        Transform transform = Transform.combine(parentTransform, getTransform());
+        List<RenderJob> jobs = new ArrayList<>();
+
+        jobs.addAll(
+            super.getRenderJobs(transform)
+        );
+
         Vector2 windowSize = getWindowSize();
-        Vector2 drawPosition = getTransform().position.multiply(windowSize);
+        Vector2 drawPosition = transform.position.multiply(windowSize);
         Vector2 drawSize = size.multiply(windowSize);
         Vector2 pivot = getPivot();
 
@@ -51,7 +59,7 @@ public class CanvasPanelBox extends CanvasObject {
         int width = (int)Math.round(drawSize.x);
         int height = (int)Math.round(drawSize.y);
 
-        return List.of(new RenderJob(0, getLayer(), color) {
+        jobs.add(new RenderJob(0, getLayer(), color) {
             @Override
             public void render(GraphicsController graphics, Camera2D camera2D) {
                 if (fill) {
@@ -61,5 +69,7 @@ public class CanvasPanelBox extends CanvasObject {
                 }
             }
         });
+
+        return jobs;
     }
 }

@@ -20,6 +20,7 @@ import com.TheGame.Storage.MapLayoutData;
 
 public class ConstructorManager extends PortakalScript implements GameSceneService {
     private static final char[] TILE_ORDER = {'.', 'B', 'S', 'G', 'I', 'W', 'X'};
+    private static final Color MAP_BACKGROUND_COLOR = new Color(38.8f/256, 38.8f/256, 38.8f/256);
 
     private String name;
     private String[] map;
@@ -80,7 +81,7 @@ public class ConstructorManager extends PortakalScript implements GameSceneServi
 
         Entity background = Instance(nextEntityId++, "constructer_background");
         background.setTransform(tileTransform(0, 0));
-        background.addComponent(new RectangleRendererComponent(width, -height, Color.BLACK));
+        background.addComponent(new RectangleRendererComponent(width, -height, MAP_BACKGROUND_COLOR));
     }
 
     private void generateMap() {

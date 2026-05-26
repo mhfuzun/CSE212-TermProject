@@ -59,6 +59,11 @@ public class CanvasButton extends CanvasObject implements MouseEventListener {
         return text;
     }
 
+    public void setText(String text) {
+        this.text.setText(text);
+        syncChildren();
+    }
+
     public void setText(CanvasText text) {
         this.text = text;
         syncChildren();
@@ -115,16 +120,18 @@ public class CanvasButton extends CanvasObject implements MouseEventListener {
     }
 
     @Override
-    public List<RenderJob> getRenderJobs() {
+    public List<RenderJob> getRenderJobs(Transform parentTransform) {
+        Transform transform = Transform.combine(parentTransform, getTransform());
         List<RenderJob> jobs = new ArrayList<>();
+        jobs.addAll(super.getRenderJobs(transform));
         layoutContent();
 
         if (image != null) {
-            jobs.addAll(image.getRenderJobs());
+            jobs.addAll(image.getRenderJobs(transform));
         }
 
         if (text != null) {
-            jobs.addAll(text.getRenderJobs());
+            jobs.addAll(text.getRenderJobs(transform));
         }
 
         return jobs;
@@ -171,13 +178,15 @@ public class CanvasButton extends CanvasObject implements MouseEventListener {
     private void layoutContent() {
         Vector2 topLeft = getTopLeft();
         Vector2 canvasDimension = getCanvasDimension();
+        Vector2 buttonPosition = getTransform().getPosition();
 
         if (image != null) {
             image.setPivot(new Vector2(0.5f, 0.5f));
-            image.getTransform().setPosition(new Vector2(
+            Vector2 imagePosition = new Vector2(
                 topLeft.x + size.x / 2.0,
                 topLeft.y + size.y / 2.0
-            ));
+            );
+            image.getTransform().setPosition(imagePosition.sub(buttonPosition));
         }
 
         if (text != null) {
@@ -185,10 +194,11 @@ public class CanvasButton extends CanvasObject implements MouseEventListener {
             double textWidth = estimateTextWidth(text.getText(), fontSize) / canvasDimension.x;
             double baselineOffset = fontSize * 0.35 / canvasDimension.y;
 
-            text.getTransform().setPosition(new Vector2(
+            Vector2 textPosition = new Vector2(
                 topLeft.x + (size.x - textWidth) / 2.0,
                 topLeft.y + size.y / 2.0 + baselineOffset
-            ));
+            );
+            text.getTransform().setPosition(textPosition.sub(buttonPosition));
         }
     }
 

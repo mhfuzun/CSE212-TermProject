@@ -81,8 +81,9 @@ public class PlayerInputController extends PortakalScript {
         // }
 
         if (isKeyDown(tank.getPlayerType().getAttackKey()) && attackCooldownTimer <= 0) {
-            tank.attack(direction, tank.getType().getBulletType());
-            attackCooldownTimer = tank.getAttackCooldown();
+            if (tank.attack(direction, tank.getType().getBulletType())) {
+                attackCooldownTimer = tank.getAttackCooldown();
+            }
         }
     }
 

@@ -22,12 +22,17 @@ public class Bullet extends PortakalScript implements Collisions {
     private Transform transform;
     private double speed = 5.0f;
     private Vector2 direction;
+    private boolean destroyed;
     
     private Sprite sprite;
     private SpriteRendererComponent spriteRenderer;
     private ColliderComponent<Bullet> colliderComponent;
 
     public Bullet(BulletType type, GameEntity owner, Transform transform, Vector2 direction) {
+        this(type, owner, transform, direction, 1.0);
+    }
+
+    public Bullet(BulletType type, GameEntity owner, Transform transform, Vector2 direction, double speedMultiplier) {
         super();
         this.type = type;
         this.owner = owner;
@@ -39,7 +44,8 @@ public class Bullet extends PortakalScript implements Collisions {
             new Vector2(1, 1)
         );
 
-        this.speed = type.getSpeed();
+        this.speed = type.getSpeed() * Math.max(0.1, speedMultiplier);
+        this.destroyed = false;
     }
 
     @Override
@@ -47,7 +53,7 @@ public class Bullet extends PortakalScript implements Collisions {
         // Initialization logic for the block
         spriteRenderer = addComponent(new SpriteRendererComponent());
         spriteRenderer.setSprite(sprite);
-        spriteRenderer.setLayer(0);
+        spriteRenderer.setLayer(2);
         spriteRenderer.setPivot(new Vector2(0.5f, 0.5f));
 
         colliderComponent = addComponent(new ColliderComponent<Bullet>(false, true));
@@ -85,8 +91,8 @@ public class Bullet extends PortakalScript implements Collisions {
         
         for (PortakalScript script : other.getOwner().getScripts()){
             if (script instanceof Bullet) {
-                Destroy(other.getOwner());
-                Destroy(Self());
+                ((Bullet)script).destroySelf();
+                destroySelf();
                 return;
             }
 
@@ -146,7 +152,7 @@ public class Bullet extends PortakalScript implements Collisions {
                     }
                 }
 
-                Destroy(Self());
+                destroySelf();
                 break;
             }
         }
@@ -170,5 +176,17 @@ public class Bullet extends PortakalScript implements Collisions {
         }
 
         return ownerTank.getType().isBot() == targetTank.getType().isBot();
+    }
+
+    private void destroySelf() {
+        if (destroyed) {
+            return;
+        }
+
+        destroyed = true;
+        if (owner instanceof Tank tank) {
+            tank.bulletDestroyed();
+        }
+        Destroy(Self());
     }
 }

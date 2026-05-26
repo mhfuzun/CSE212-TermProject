@@ -2,6 +2,7 @@ package com.PortakalMini.Components.Canvas;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.ArrayList;
 
 import com.PortakalMini.Components.CanvasComponent;
 import com.PortakalMini.Services.Render.RenderJob;
@@ -14,21 +15,34 @@ public abstract class CanvasObject {
     private Transform transform;
     private Vector2 pivot;
     private int layer = 0;
+    private List<CanvasObject> children;
+    private CanvasActionListener actionListener;
 
     public CanvasObject(Transform transform, Vector2 pivot) {
-        this(true, transform, pivot);
+        this(true, transform, pivot, null);
     }
 
-    public CanvasObject(boolean active,Transform transform, Vector2 pivot) {
+    public CanvasObject(Transform transform, Vector2 pivot, CanvasActionListener actionListener) {
+        this(true, transform, pivot, actionListener);
+    }
+
+    public CanvasObject(boolean active,Transform transform, Vector2 pivot, CanvasActionListener actionListener) {
         this.active = active;
         this.transform = transform;
         this.pivot = pivot;
+        this.actionListener = actionListener;
+        
+        this.children = new ArrayList<>();
     }
 
-    public abstract List<RenderJob> getRenderJobs();
-
-    public List<CanvasObject> getChildren() {
-        return Collections.emptyList();
+    public List<RenderJob> getRenderJobs(Transform parentTransform) {
+        List<RenderJob> jobs = new ArrayList<>();
+        for (CanvasObject child : children) {
+            if (child.isActive()) {
+                jobs.addAll(child.getRenderJobs(parentTransform));
+            }
+        }
+        return jobs;
     }
 
     public Vector2 getSize() {
@@ -65,6 +79,10 @@ public abstract class CanvasObject {
 
     public void setCanvasComponent(CanvasComponent canvasComponent) {
         this.canvasComponent = canvasComponent;
+
+        for (CanvasObject child : children) {
+            child.setCanvasComponent(canvasComponent);
+        }
     }
 
     public Transform getTransform() {
@@ -101,6 +119,31 @@ public abstract class CanvasObject {
 
     public Vector2 getWindowSize() {
         return canvasComponent.getCanvasService().getWindowSize();
+    }
+
+    public CanvasActionListener getActionListener() {
+        return actionListener;
+    }
+
+    public void setActionListener(CanvasActionListener actionListener) {
+        this.actionListener = actionListener;
+    }
+
+    public void addChild(CanvasObject child) {
+        if (child == null || children.contains(child)) {
+            return;
+        }
+
+        children.add(child);
+        child.setCanvasComponent(canvasComponent);
+    }
+
+    public void removeChild(CanvasObject child) {
+        children.remove(child);
+    }
+
+    public List<CanvasObject> getChildren() {
+        return Collections.unmodifiableList(children);
     }
 
     protected Vector2 getCanvasDimension() {

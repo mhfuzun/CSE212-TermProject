@@ -94,6 +94,12 @@ public class GameManager {
         return new Vector2(windowWidth, windowHeight);
     }
 
+    public void setWindowSize(int width, int height) {
+        windowWidth = width;
+        windowHeight = height;
+        portakal.setWindowSize(width, height);
+    }
+
     public Scene buildScene_common(Scene scene, Color backgroundColor) {
         return buildScene_common(scene, backgroundColor, new Transform());
     }
@@ -164,7 +170,7 @@ public class GameManager {
     }
 
     public void buildConstructerScene(String name, boolean loadFromStorage) {
-        constructerScene = buildScene_common(constructerScene, Color.BLACK);
+        constructerScene = buildScene_common(constructerScene, gameBackGroundColor);
 
         Entity constructerManagerEntity = constructerScene.newEntity(1, "constructer_manager");
         ConstructorManager constructorManager = new ConstructorManager(

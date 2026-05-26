@@ -247,10 +247,15 @@ public class MapManager extends PortakalScript implements GameSceneService {
 
     private void createRandomPowerUp() {
         Transform transform = randomFreeTileTransform();
-        if (transform == null) return;
-
         PowerUpType[] powerUpTypes = PowerUpType.values();
         PowerUpType type = powerUpTypes[random.nextInt(powerUpTypes.length)];
+
+        createPowerUp(transform, type);
+    }
+
+    private void createPowerUp(Transform transform, PowerUpType type) {
+        if (transform == null) return;
+
         int powerUpId = nextPowerUpId++;
 
         InstanceFromScript(
@@ -343,13 +348,19 @@ public class MapManager extends PortakalScript implements GameSceneService {
     }
 
     public void killAllEnemyTanks(PlayerTank killer) {
+        killAllEnemyTanks(killer, true);
+    }
+
+    private void killAllEnemyTanks(PlayerTank killer, boolean awardKills) {
         Iterator<EnemyTank> it1 = activeEnemies.iterator();
 
         while (it1.hasNext()) {
             EnemyTank eTank = (EnemyTank)it1.next();
 
             it1.remove();
-            enemyKilled(killer, eTank, eTank.getTransform());
+            if (awardKills) {
+                enemyKilled(killer, eTank, eTank.getTransform());
+            }
             Destroy(eTank.Self());
         }
 
@@ -450,7 +461,7 @@ public class MapManager extends PortakalScript implements GameSceneService {
 
         if (!activeEnemies.isEmpty()) SoundManager.playSound(SoundType.DIE);
 
-        killAllEnemyTanks(player);
+        killAllEnemyTanks(player, false);
     }
 
     public void useClockPowerUp(double time) {
@@ -579,5 +590,23 @@ public class MapManager extends PortakalScript implements GameSceneService {
         if (scoreTable != null && scoreType != null) {
             scoreTable.addScore(scoreType);
         }
+    }
+
+    public void hackDestryoAll() {
+        killAllEnemyTanks();
+    }
+
+    public void hackGiveShield() {
+        for (PlayerTank player : players) {
+            player.activateShield(PowerUpType.SHIELD.getPlayerEffectTime());
+        }
+    }
+
+    private int hackPowerCounter = 0;
+    public void hackCreateNextPowerUp(Vector2 pos) {
+        PowerUpType[] powerUpTypes = PowerUpType.values();
+        createPowerUp(new Transform(pos), powerUpTypes[hackPowerCounter]);
+        hackPowerCounter++;
+        if (hackPowerCounter >= powerUpTypes.length) hackPowerCounter = 0;
     }
 }

@@ -3,18 +3,26 @@ package com.PortakalMini.Window;
 import com.PortakalMini.PortakalMini;
 
 public abstract class WindowController {
-    private String title;
-    private int width;
-    private int height;
-    private boolean running;
     private WindowOptionPane optionPane = new WindowOptionPane();
 
     public abstract void setEngine(PortakalMini engine);
+    public abstract PortakalMini getEngine();
     public abstract void create(String title, int width, int height);
     public abstract void start();
 
     public abstract GraphicsController getGraphicsController();
     public abstract InputController getInputController();
+
+    public abstract void paintImmediately(int x, int y, int width, int height);
+
+    public abstract String getTitle();
+    public abstract int getWidth();
+    public abstract int getHeight();
+    public abstract boolean isRunning();
+
+    public abstract void setTitle(String title);
+    public abstract void setWidth(int width);
+    public abstract void setHeight(int height);
 
     public WindowOptionPane getOptionPane() {
         return optionPane;
@@ -23,32 +31,4 @@ public abstract class WindowController {
     protected void setOptionPane(WindowOptionPane optionPane) {
         this.optionPane = optionPane == null ? new WindowOptionPane() : optionPane;
     }
-
-    public String getTitle() {
-        return title;
-    }
-    public int getWidth() {
-        return width;
-    }
-    public int getHeight() {
-        return height;
-    }
-    public boolean getRunning() {
-        return running;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-    public void setWidth(int width) {
-        this.width = width;
-    }
-    public void setHeight(int height) {
-        this.height = height;
-    }
-    public void setRunning(boolean running) {
-        this.running = running;
-    }
-
-    
 }

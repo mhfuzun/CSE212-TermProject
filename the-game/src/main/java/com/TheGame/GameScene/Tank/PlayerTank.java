@@ -1,5 +1,6 @@
 package com.TheGame.GameScene.Tank;
 
+import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -7,6 +8,7 @@ import java.util.List;
 import com.PortakalMini.Entity;
 import com.PortakalMini.Components.ColliderComponent;
 import com.PortakalMini.Script.PortakalScript;
+import com.PortakalMini.Types.Vector2;
 import com.TheGame.GameCfg;
 import com.TheGame.GameScene.Objects.PowerUp;
 import com.TheGame.GameScene.Objects.PowerUpType;
@@ -57,6 +59,22 @@ public class PlayerTank extends Tank {
         super.Update(deltaTime);
 
         iteratePowers(deltaTime);
+
+        if (!GameCfg.cheatsEnabled) {
+            return;
+        }
+
+        if (isKeyPressed(KeyEvent.VK_F9)) {
+            mapManager.hackDestryoAll();
+        } else if (isKeyPressed(KeyEvent.VK_F10)) {
+            mapManager.hackGiveShield();
+        } else if (isKeyPressed(KeyEvent.VK_F11)) {
+            mapManager.hackCreateNextPowerUp(
+                getTransform().position.add(new Vector2(-spriteRenderer.getPivot().x/2, 1.2f))
+            );
+        } else if (isKeyPressed(KeyEvent.VK_F12)) {
+            mapManager.createIronShealdForBird(PowerUpType.SHOVEL.getPlayerEffectTime());
+        }
     }
 
     public PlayerType getPlayerType() {
@@ -84,6 +102,16 @@ public class PlayerTank extends Tank {
     @Override
     public double getAttackCooldown() {
         return attackCooldown;
+    }
+
+    @Override
+    public int getMaxSimultaneousShots() {
+        return starCount >= 2 ? 2 : 1;
+    }
+
+    @Override
+    public double getBulletSpeedMultiplier() {
+        return starCount >= 1 ? GameCfg.PLAYER_STAR_BULLET_SPEED_MULTIPLIER : 1.0;
     }
 
     public int getStarCount() {
@@ -220,7 +248,7 @@ public class PlayerTank extends Tank {
         }
     }
 
-    private void activateShield(double duration) {
+    public void activateShield(double duration) {
         addPower(PowerUpType.SHIELD, duration);
 
         if (shield != null) {

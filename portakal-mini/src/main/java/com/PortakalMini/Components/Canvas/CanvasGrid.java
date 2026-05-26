@@ -105,13 +105,13 @@ public class CanvasGrid extends CanvasObject {
     }
 
     @Override
-    public List<RenderJob> getRenderJobs() {
+    public List<RenderJob> getRenderJobs(Transform transform) {
         List<RenderJob> jobs = new ArrayList<>();
         applyLayout();
 
         for (CanvasObject child : children) {
             if (child.isActive()) {
-                jobs.addAll(child.getRenderJobs());
+                jobs.addAll(child.getRenderJobs(new Transform()));
             }
         }
         return jobs;

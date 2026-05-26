@@ -120,4 +120,9 @@ public class PortakalMini {
     public Vector2 getWindowSize() {
         return new Vector2(windowController.getWidth(), windowController.getHeight());
     }
+
+    public void setWindowSize(int width, int height) {
+        windowController.setWidth(width);
+        windowController.setHeight(height);
+    }
 }
