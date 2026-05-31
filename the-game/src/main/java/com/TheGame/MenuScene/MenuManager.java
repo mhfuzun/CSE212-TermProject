@@ -64,6 +64,22 @@ public class MenuManager extends PortakalScript implements CanvasButtonMouseEven
         gameTitle.getTransform().setScale(new Vector2(TITLE_SCALE, TITLE_SCALE));
         canvas.addCanvasObject(gameTitle);
 
+        CanvasImage menuDecor_left = new CanvasImage(
+            transform(0, CANVAS_HEIGHT),
+            new Vector2(0.0f, 1.0f),
+            GameAssets.mainScene_leftSprite.getSpriteWidthName("default")
+        );
+        menuDecor_left.getTransform().setScale(new Vector2(1.6, 1.6));
+        canvas.addCanvasObject(menuDecor_left);
+
+        CanvasImage menuDecor_right = new CanvasImage(
+            transform(CANVAS_WIDTH, CANVAS_HEIGHT),
+            new Vector2(1.0f, 1.0f),
+            GameAssets.mainScene_rightSprite.getSpriteWidthName("default")
+        );
+        menuDecor_right.getTransform().setScale(new Vector2(1.6, 1.6));
+        canvas.addCanvasObject(menuDecor_right);
+
         menu.build();
     }
 

@@ -14,6 +14,7 @@ import com.PortakalMini.Scene.SolidColorBackground;
 import com.PortakalMini.Types.Transform;
 import com.PortakalMini.Types.Vector2;
 import com.PortakalMini.Window.WindowOptionPane;
+
 import com.TheGame.GameCfg;
 import com.TheGame.Main;
 import com.TheGame.Canvas.CanvasManager;

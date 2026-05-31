@@ -317,7 +317,54 @@ public enum MapData {
             "...............BXYB...............",
             "...............BYYB..............."
         }
-    );
+    ),
+
+    STAGE_EIGHT (
+        "Stage Eight",
+        8,
+        enemyOrder(
+            TankType.ENEMY_STEEL_BREAKER, TankType.ENEMY_STEEL_BREAKER, TankType.ENEMY_BASIC, TankType.ENEMY_BASIC,
+            TankType.ENEMY_FAST, TankType.ENEMY_FAST, TankType.ENEMY_FAST, TankType.ENEMY_FAST,
+            TankType.ENEMY_FAST, TankType.ENEMY_FAST,
+            TankType.ENEMY_ARMOR, TankType.ENEMY_ARMOR, TankType.ENEMY_ARMOR, TankType.ENEMY_ARMOR,
+            TankType.ENEMY_ARMOR,
+            TankType.ENEMY_STEEL_BREAKER, TankType.ENEMY_STEEL_BREAKER,
+            TankType.ENEMY_ARMOR, TankType.ENEMY_STEEL_BREAKER,
+            TankType.ENEMY_STEEL_BREAKER
+        ),
+        autoEnemySpawnPoints(),
+        autoPlayerSpawnPoints(),
+        autoBirdPosition(),
+        new String[] {
+            "..................................",
+            "..................................",
+            "...BSBG..B.B..BBBBBB..B.B..GBSB...",
+            "....BG....B.BBBB..BBBB.B....GB....",
+            "BBBBG.......B.BBBBBB.B.......GBBBB",
+            "..................................",
+            ".......SS...GGGGGGGGGG...SS.......",
+            "BBB..SS....BBBBBBBBBBBB....SS..BBB",
+            "..BB..........................BB..",
+            "..............IIIIII..............",
+            "WWWWWBBWWWWWWWWWBBWWWWWWWWWBBWWWWW",
+            "WWWWWBBWWWWWWWWWBBWWWWWWWWWBBWWWWW",
+            "WWWWWBBWWWWWWWWWBBWWWWWWWWWBBWWWWW",
+            "WWWWWBBWWWWWWWWWBBWWWWWWWWWBBWWWWW",
+            "...BB..B..B....IIII....B.B...BB...",
+            "SS........BB..GGGGGG..BB........SS",
+            ".....B...BBBBGGGGGGGGBBBB...B.....",
+            ".....BB..BBBBBGGGGGGBBBBB..BB.....",
+            "BBB....BB....BBBSSBBB....BB....BBB",
+            "BBB....BB..S.BBBBBBBB.S..BB....BBB",
+            ".........B...B.B..B.B...B.........",
+            "..........BBB...BB...BBB..........",
+            ".............BB....BB.............",
+            ".B.B.B.BBS.....BBBB.....SBB.B.B.B.",
+            ".BBBBBBBBB.....BXYB.....BBBBBBBBB.",
+            ".B.B.B.BBS.....BYYB.....SBB.B.B.B."
+        }
+    ),
+    ;
 
     private final String name;
     private final int levelid;

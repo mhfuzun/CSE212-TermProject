@@ -9,7 +9,8 @@ public class GameAssets {
     public static SpriteAtlas gameAtlas;
     public static SpriteAtlas gameAtlas2;
     public static SpriteAtlas burgerBtn;
-    public static SpriteAtlas gameMenuBurgerBtn;
+    public static SpriteAtlas mainScene_leftSprite;
+    public static SpriteAtlas mainScene_rightSprite;
 
     public static void setSoundManager(SoundManager _soundManager) {
         soundManager = _soundManager;
@@ -25,6 +26,13 @@ public class GameAssets {
 
     public static void setGameMenuBurgerBtn(SpriteAtlas atlas) {
         burgerBtn = atlas;
-        gameMenuBurgerBtn = atlas;
+    }
+
+    public static void setmainScene_leftSprite(SpriteAtlas atlas) {
+        mainScene_leftSprite = atlas;
+    }
+
+    public static void setmainScene_rightSprite(SpriteAtlas atlas) {
+        mainScene_rightSprite = atlas;
     }
 }

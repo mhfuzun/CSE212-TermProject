@@ -101,7 +101,7 @@ public class GameTopBar extends PortakalScript implements CanvasButtonMouseEvent
     }
 
     private Sprite getBurgerSprite() {
-        SpriteAtlas atlas = GameAssets.burgerBtn != null ? GameAssets.burgerBtn : GameAssets.gameMenuBurgerBtn;
+        SpriteAtlas atlas = GameAssets.burgerBtn != null ? GameAssets.burgerBtn : GameAssets.burgerBtn;
 
         if (atlas == null) {
             return Sprite.empty();
